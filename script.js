@@ -22,6 +22,51 @@ navigation?.querySelectorAll("a").forEach((link) => {
 
 document.querySelector("#year").textContent = new Date().getFullYear();
 
+async function loadTeam() {
+  const grid = document.querySelector("#team-grid");
+  if (!grid) return;
+  const { data, error } = await supabase
+    .from("team_members")
+    .select("id, full_name, position, bio, image_url, display_order")
+    .eq("is_published", true)
+    .order("display_order", { ascending: true });
+  if (error) {
+    grid.innerHTML = '<p class="team-loading">Our team profiles will be available soon.</p>';
+    console.error("Team profiles could not be loaded:", error);
+    return;
+  }
+  grid.replaceChildren();
+  if (!data.length) {
+    grid.innerHTML = '<p class="team-loading">Our team profiles will be available soon.</p>';
+    return;
+  }
+  data.forEach((member) => {
+    const card = document.createElement("article");
+    card.className = "team-card";
+    const image = document.createElement("img");
+    image.src = member.image_url || "logo.svg";
+    image.alt = member.full_name ? member.full_name + " profile" : "Elshan Events and Media logo";
+    image.loading = "lazy";
+    const content = document.createElement("div");
+    content.className = "team-card-content";
+    if (member.full_name) {
+      const name = document.createElement("h3");
+      name.textContent = member.full_name;
+      content.append(name);
+    }
+    const position = document.createElement("p");
+    position.className = "team-position";
+    position.textContent = member.position;
+    const bio = document.createElement("p");
+    bio.className = "team-bio";
+    bio.textContent = member.bio || "Part of the team making every Elshan experience memorable.";
+    content.append(position, bio);
+    card.append(image, content);
+    grid.append(card);
+  });
+}
+loadTeam();
+
 const form = document.querySelector("#enquiry-form");
 const status = document.querySelector("#form-status");
 
