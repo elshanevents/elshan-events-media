@@ -37,3 +37,19 @@
 .testimonial-card small{font-size:9px;color:var(--blue);font-weight:800;letter-spacing:1.1px}
 @media(max-width:1000px){.testimonial-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.testimonial-grid{grid-template-columns:1fr;gap:13px}.testimonial-card{min-height:0;padding:20px}.testimonials .section-heading{gap:12px}}
+
+ 
+/* Elshan FAQ section */
+.faq{background:#f6f8fc}
+.faq .section-heading{margin-bottom:30px}
+.faq-list{max-width:920px;margin:0 auto;display:grid;gap:12px}
+.faq-item{background:#fff;border:1px solid #e3e9f1;border-radius:10px;box-shadow:0 5px 18px rgba(18,48,84,.045);overflow:hidden}
+.faq-item summary{position:relative;cursor:pointer;list-style:none;padding:19px 52px 19px 21px;color:#17263a;font:700 15px var(--sans)}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary:after{content:"+";position:absolute;right:20px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#fff2e6;color:var(--orange);font-size:20px;font-weight:500}
+.faq-item[open] summary{color:var(--blue)}
+.faq-item[open] summary:after{content:"−";background:#eaf2ff;color:var(--blue)}
+.faq-item p{margin:0;padding:0 21px 20px;color:#596574;font-size:13px;line-height:1.85;max-width:820px}
+.faq-cta{display:flex;align-items:center;justify-content:center;gap:20px;flex-wrap:wrap;margin-top:30px}
+.faq-cta p{margin:0;color:#596574;font-size:13px}
+@media(max-width:560px){.faq-item summary{font-size:13px;padding:17px 48px 17px 16px}.faq-item p{padding:0 16px 17px}.faq-cta{align-items:stretch;flex-direction:column;text-align:center}}
