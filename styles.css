@@ -9,3 +9,8 @@
 
 /* Always-visible, directly clickable WhatsApp contacts */
 .whatsapp-contact{position:fixed;right:18px;bottom:18px;z-index:1000;display:flex;flex-direction:column;gap:8px;align-items:flex-end}.whatsapp-option{display:inline-flex;align-items:center;gap:9px;padding:12px 16px;border-radius:999px;background:#20b968;color:#fff;font:700 11px var(--sans);box-shadow:0 5px 18px #102b2440;text-decoration:none}.whatsapp-option:hover{background:#159b54;transform:translateY(-2px)}.whatsapp-option span{font-size:16px}@media(max-width:500px){.whatsapp-contact{right:10px;bottom:10px}.whatsapp-option{padding:10px 13px;font-size:10px}}
+
+/* Illustrative service highlights */
+.testimonials{background:#fff}.testimonial-intro{max-width:760px;margin:-18px 0 28px;color:var(--muted);font-size:11px}.testimonial-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}.testimonial-card{position:relative;min-height:220px;padding:25px 22px;background:#f5f8fc;border:1px solid var(--line);border-top:3px solid var(--orange);border-radius:4px}.testimonial-mark{display:block;color:var(--blue);font:700 42px/1 var(--serif);height:34px}.testimonial-card p{font-size:12px;color:#596574;line-height:1.8;margin:9px 0 18px}.testimonial-card h3{font:700 16px var(--serif);margin:0 0 3px}.testimonial-card small{font-size:9px;color:var(--blue);font-weight:700;letter-spacing:.4px}
+@media(max-width:850px){.testimonial-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:500px){.testimonial-grid{grid-template-columns:1fr}.testimonial-card{min-height:0}}
