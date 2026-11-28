@@ -1,13 +1,38 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 const supabase=createClient("https://fzjbinygaoutnoflqhil.supabase.co","sb_publishable_mDriyhrXvHib-dDlH9lKHQ_g3meTBun");
 const $=s=>document.querySelector(s);
-const loginPanel=$("#login-panel"),dashboard=$("#dashboard");
+const loginPanel=$("#login-panel"),recoveryPanel=$("#recovery-panel"),dashboard=$("#dashboard");
 function message(selector,text){$(selector).textContent=text}
 async function showDashboard(session){
   const {data:isAdmin,error}=await supabase.rpc("is_elshan_admin");
   if(error||!isAdmin){await supabase.auth.signOut();message("#login-status","This account is not authorised for the admin dashboard.");return}
-  loginPanel.hidden=true;dashboard.hidden=false;await Promise.all([loadEnquiries(),loadGallery(),loadSettings()]);
+  loginPanel.hidden=true;recoveryPanel.hidden=true;dashboard.hidden=false;await Promise.all([loadEnquiries(),loadGallery(),loadSettings()]);
 }
+if(new URLSearchParams(location.search).get("mode")==="recovery"){
+  loginPanel.hidden=true;recoveryPanel.hidden=false;
+}
+$("#forgot-password").addEventListener("click",async e=>{
+  e.preventDefault();
+  const email=$("#login-form").elements.email.value.trim();
+  if(!email){message("#login-status","Enter your email address first.");return}
+  message("#login-status","Sending password reset email…");
+  const redirectTo=new URL("admin.html?mode=recovery",location.href).href;
+  const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo});
+  message("#login-status",error?error.message:"If the account exists, a password reset email has been sent. Check your inbox and spam folder.");
+});
+$("#recovery-form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const f=new FormData(e.currentTarget),password=String(f.get("password")),confirm=String(f.get("confirm"));
+  if(password.length<12){message("#recovery-status","Use at least 12 characters.");return}
+  if(password!==confirm){message("#recovery-status","The passwords do not match.");return}
+  message("#recovery-status","Saving new password…");
+  const {error}=await supabase.auth.updateUser({password});
+  if(error){message("#recovery-status",error.message);return}
+  message("#recovery-status","Password updated. You can now sign in with your new password.");
+  await supabase.auth.signOut();
+  history.replaceState(null,"",new URL("admin.html",location.href).pathname);
+  recoveryPanel.hidden=true;loginPanel.hidden=false;
+});
 $("#login-form").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.currentTarget);message("#login-status","Signing in…");const {data,error}=await supabase.auth.signInWithPassword({email:f.get("email"),password:f.get("password")});if(error){message("#login-status",error.message);return}await showDashboard(data.session)});
 $("#signout").addEventListener("click",async()=>{await supabase.auth.signOut();location.reload()});
 $("#refresh").addEventListener("click",loadEnquiries);
