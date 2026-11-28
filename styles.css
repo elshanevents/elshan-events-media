@@ -53,3 +53,28 @@
 .faq-cta{display:flex;align-items:center;justify-content:center;gap:20px;flex-wrap:wrap;margin-top:30px}
 .faq-cta p{margin:0;color:#596574;font-size:13px}
 @media(max-width:560px){.faq-item summary{font-size:13px;padding:17px 48px 17px 16px}.faq-item p{padding:0 16px 17px}.faq-cta{align-items:stretch;flex-direction:column;text-align:center}}
+
+
+/* Elshan Events starting-price package cards */
+.packages{background:#fff}
+.packages-intro{max-width:800px;margin:-18px 0 30px;color:var(--muted);font-size:12px;line-height:1.8}
+.pricing-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px;align-items:stretch}
+.pricing-card{display:flex;flex-direction:column;padding:23px 20px 21px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(18,48,84,.055);transition:transform .2s,box-shadow .2s}
+.pricing-card:hover{transform:translateY(-5px);box-shadow:0 15px 32px rgba(18,48,84,.12)}
+.pricing-icon{display:grid;place-items:center;width:47px;height:47px;border-radius:13px;background:#fff1e7;font-size:23px}
+.pricing-category{margin:17px 0 5px;color:var(--blue);font-size:9px;font-weight:800;letter-spacing:1.3px}
+.pricing-card h3{margin:0;font:700 19px var(--serif)}
+.pricing-price{margin:13px 0 8px;color:var(--blue);font-size:25px;font-weight:800;line-height:1.2}
+.pricing-price small{color:var(--muted);font-size:10px;font-weight:600}
+.pricing-description{min-height:55px;margin:0;color:var(--muted);font-size:11px;line-height:1.7}
+.pricing-card ul{flex:1;margin:15px 0 20px;padding-left:17px;color:#596574;font-size:10px;line-height:1.9}
+.pricing-card li{padding-left:2px}
+.pricing-card .button{width:100%;padding:12px 8px;font-size:10px;text-align:center}
+.pricing-featured{border-color:#f6b27f;box-shadow:0 10px 28px rgba(255,101,0,.1)}
+.pricing-featured .pricing-icon{background:#eaf2ff}
+.pricing-note{margin-top:25px;padding:23px 25px;background:#f4f8fd;border-left:4px solid var(--orange);border-radius:5px}
+.pricing-note strong{font:700 17px var(--serif)}
+.pricing-note p{max-width:900px;margin:7px 0;color:var(--muted);font-size:11px;line-height:1.8}
+.pricing-note .text-link{margin-top:5px}
+@media(max-width:1050px){.pricing-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.pricing-grid{grid-template-columns:1fr}.pricing-card{padding:22px}.pricing-description{min-height:0}.packages-intro{margin-top:-10px}.pricing-note{padding:20px}}
