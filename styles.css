@@ -78,3 +78,24 @@
 .pricing-note .text-link{margin-top:5px}
 @media(max-width:1050px){.pricing-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.pricing-grid{grid-template-columns:1fr}.pricing-card{padding:22px}.pricing-description{min-height:0}.packages-intro{margin-top:-10px}.pricing-note{padding:20px}}
+
+
+/* Why choose Elshan section */
+.why-us{background:#fff}
+.why-us .section-heading{margin-bottom:34px}
+.why-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.why-card{position:relative;min-height:218px;padding:27px 25px 25px;background:linear-gradient(145deg,#f7faff,#fff);border:1px solid #e4eaf2;border-radius:11px;box-shadow:0 8px 24px rgba(18,48,84,.055);transition:transform .2s,box-shadow .2s}
+.why-card:hover{transform:translateY(-5px);box-shadow:0 15px 32px rgba(18,48,84,.11)}
+.why-icon{display:grid;place-items:center;width:46px;height:46px;margin-bottom:17px;border-radius:13px;background:#eaf2ff;color:var(--blue);font-size:23px;font-weight:800}
+.why-card:nth-child(3n+2) .why-icon{background:#fff0e5;color:var(--orange)}
+.why-card:nth-child(3n) .why-icon{background:#fff0ef;color:var(--red)}
+.why-number{position:absolute;top:30px;right:25px;color:#aab5c3;font-size:10px;font-weight:800;letter-spacing:1.5px}
+.why-card h3{margin:0 0 9px;font:700 19px var(--serif);color:var(--ink)}
+.why-card p{margin:0;color:var(--muted);font-size:11px;line-height:1.85}
+.why-card-cta{background:linear-gradient(135deg,#075ebd,#0878ed);border-color:#0878ed;color:#fff}
+.why-card-cta .why-icon{background:#ffffff24;color:#fff}
+.why-card-cta h3{color:#fff}
+.why-card-cta p{color:#e6f1ff;margin-bottom:16px}
+.why-card-cta .button{background:#fff;color:var(--blue)}
+@media(max-width:850px){.why-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.why-grid{grid-template-columns:1fr}.why-card{min-height:0;padding:23px}}
