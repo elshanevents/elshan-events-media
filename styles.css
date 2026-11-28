@@ -114,3 +114,10 @@
 .team-loading{grid-column:1/-1;color:var(--muted);font-size:13px}
 @media(max-width:850px){.team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.team-grid{grid-template-columns:1fr}.team-card>img{height:170px}}
+
+
+/* Developer credit in the site footer */
+.developer-credit{margin:14px 0 0;color:#b5c0cd;font-size:10px;line-height:1.9}
+.developer-credit strong{color:#fff;font-weight:800}
+.developer-credit a{color:#ffad79;text-decoration:none}
+.developer-credit a:hover{text-decoration:underline}
