@@ -99,3 +99,18 @@
 .why-card-cta .button{background:#fff;color:var(--blue)}
 @media(max-width:850px){.why-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.why-grid{grid-template-columns:1fr}.why-card{min-height:0;padding:23px}}
+
+
+/* Elshan team profiles */
+.team{background:linear-gradient(145deg,#f7faff 0%,#fff 58%,#fff7f0 100%)}
+.team-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.team-card{overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 9px 28px rgba(18,48,84,.07);transition:transform .2s,box-shadow .2s}
+.team-card:hover{transform:translateY(-5px);box-shadow:0 16px 34px rgba(18,48,84,.12)}
+.team-card>img{display:block;width:100%;height:190px;object-fit:contain;padding:22px;background:linear-gradient(135deg,#eef5ff,#fff8f1);border-bottom:1px solid var(--line)}
+.team-card-content{padding:20px 22px 23px}
+.team-card h3{margin:0 0 5px;font:700 18px var(--serif)}
+.team-position{margin:0 0 9px;color:var(--blue);font-size:11px;font-weight:800;letter-spacing:.5px}
+.team-bio{margin:0;color:var(--muted);font-size:11px;line-height:1.8}
+.team-loading{grid-column:1/-1;color:var(--muted);font-size:13px}
+@media(max-width:850px){.team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.team-grid{grid-template-columns:1fr}.team-card>img{height:170px}}
