@@ -2,13 +2,14 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const supabase=createClient("https://fzjbinygaoutnoflqhil.supabase.co","sb_publishable_mDriyhrXvHib-dDlH9lKHQ_g3meTBun");
 const $=s=>document.querySelector(s);
 const loginPanel=$("#login-panel"),recoveryPanel=$("#recovery-panel"),dashboard=$("#dashboard");
+const recoveryMode=new URLSearchParams(location.search).get("mode")==="recovery";
 function message(selector,text){$(selector).textContent=text}
 async function showDashboard(session){
   const {data:isAdmin,error}=await supabase.rpc("is_elshan_admin");
   if(error||!isAdmin){await supabase.auth.signOut();message("#login-status","This account is not authorised for the admin dashboard.");return}
   loginPanel.hidden=true;recoveryPanel.hidden=true;dashboard.hidden=false;await Promise.all([loadEnquiries(),loadGallery(),loadSettings()]);
 }
-if(new URLSearchParams(location.search).get("mode")==="recovery"){
+if(recoveryMode){
   loginPanel.hidden=true;recoveryPanel.hidden=false;
 }
 $("#forgot-password").addEventListener("click",async e=>{
@@ -25,6 +26,8 @@ $("#recovery-form").addEventListener("submit",async e=>{
   const f=new FormData(e.currentTarget),password=String(f.get("password")),confirm=String(f.get("confirm"));
   if(password.length<12){message("#recovery-status","Use at least 12 characters.");return}
   if(password!==confirm){message("#recovery-status","The passwords do not match.");return}
+  const {data:{session},error:sessionError}=await supabase.auth.getSession();
+  if(sessionError||!session){message("#recovery-status","This reset link has no active recovery session. Please request a new link and open it in the same browser where you requested it.");return}
   message("#recovery-status","Saving new password…");
   const {error}=await supabase.auth.updateUser({password});
   if(error){message("#recovery-status",error.message);return}
@@ -79,5 +82,13 @@ $("#settings-form").addEventListener("submit",async e=>{
  e.preventDefault();const f=new FormData(e.currentTarget),keys=["company_name","tagline","phone","whatsapp","email","address","facebook_url","instagram_url","tiktok_url"];const values=Object.fromEntries(keys.map(k=>[k,String(f.get(k)||"").trim()||null]));
  const {error}=await supabase.from("site_settings").update(values).eq("id",1);message("#settings-status",error?error.message:"Company details saved.");
 });
-const {data:{session}}=await supabase.auth.getSession();if(session)await showDashboard(session);
-supabase.auth.onAuthStateChange((_event,session)=>{if(session&&dashboard.hidden)showDashboard(session)});
+supabase.auth.onAuthStateChange((event,session)=>{
+  if(recoveryMode){
+    if(event==="PASSWORD_RECOVERY"&&session)message("#recovery-status","Recovery link verified. Enter and confirm your new password.");
+    return;
+  }
+  if(session&&dashboard.hidden)showDashboard(session);
+});
+const {data:{session}}=await supabase.auth.getSession();
+if(session&&!recoveryMode)await showDashboard(session);
+if(recoveryMode&&!session)message("#recovery-status","Waiting for a valid recovery session. If this message remains, request a new reset link.");
