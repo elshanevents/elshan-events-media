@@ -7,7 +7,7 @@ function message(selector,text){$(selector).textContent=text}
 async function showDashboard(session){
   const {data:isAdmin,error}=await supabase.rpc("is_elshan_admin");
   if(error||!isAdmin){await supabase.auth.signOut();message("#login-status","This account is not authorised for the admin dashboard.");return}
-  loginPanel.hidden=true;recoveryPanel.hidden=true;dashboard.hidden=false;await Promise.all([loadEnquiries(),loadGallery(),loadSettings()]);
+  loginPanel.hidden=true;recoveryPanel.hidden=true;dashboard.hidden=false;await Promise.all([loadEnquiries(),loadGallery(),loadSettings(),loadTeam()]);
 }
 if(recoveryMode){
   loginPanel.hidden=true;recoveryPanel.hidden=false;
@@ -92,3 +92,75 @@ supabase.auth.onAuthStateChange((event,session)=>{
 const {data:{session}}=await supabase.auth.getSession();
 if(session&&!recoveryMode)await showDashboard(session);
 if(recoveryMode&&!session)message("#recovery-status","Waiting for a valid recovery session. If this message remains, request a new reset link.");
+
+
+async function loadTeam(){
+ const box=$("#team-admin-list");
+ box.textContent="Loading team profiles…";
+ const {data,error}=await supabase.from("team_members").select("*").order("display_order",{ascending:true});
+ if(error){box.textContent=error.message;return}
+ box.replaceChildren();
+ if(!data.length){box.textContent="No team profiles yet.";return}
+ data.forEach(member=>{
+  const row=document.createElement("article");row.className="team-admin-row";
+  const details=document.createElement("div");
+  const title=document.createElement("strong");title.textContent=member.position;
+  const subtitle=document.createElement("small");subtitle.textContent=[member.full_name||"Name not added",member.is_published?"Published":"Hidden"].join(" · ");
+  details.append(title,subtitle);
+  const actions=document.createElement("div");actions.className="team-admin-actions";
+  const edit=document.createElement("button");edit.type="button";edit.className="secondary";edit.textContent="Edit";
+  edit.addEventListener("click",()=>{
+   const form=$("#team-form");
+   ["id","full_name","position","bio","image_url","display_order"].forEach(key=>{if(form.elements[key])form.elements[key].value=member[key]??""});
+   form.elements.is_published.checked=member.is_published;
+   $("#team-status").textContent="Editing "+member.position+".";
+   form.scrollIntoView({behavior:"smooth",block:"center"});
+  });
+  const remove=document.createElement("button");remove.type="button";remove.className="danger";remove.textContent="Delete";
+  remove.addEventListener("click",async()=>{
+   if(!confirm("Delete the "+member.position+" profile?"))return;
+   const {error:deleteError}=await supabase.from("team_members").delete().eq("id",member.id);
+   if(deleteError){message("#team-status",deleteError.message);return}
+   message("#team-status","Team profile deleted.");await loadTeam();
+  });
+  actions.append(edit,remove);row.append(details,actions);box.append(row);
+ });
+}
+const teamForm=$("#team-form");
+teamForm?.addEventListener("submit",async e=>{
+ e.preventDefault();
+ const form=e.currentTarget,values=new FormData(form),button=form.querySelector('button[type="submit"]');
+ button.disabled=true;message("#team-status","Saving team profile…");
+ let imageUrl=String(values.get("image_url")||"").trim()||null;
+ const file=values.get("photo");
+ try{
+  if(file&&file.size){
+   const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"-");
+   const path="team/"+crypto.randomUUID()+"-"+safeName;
+   const {error:uploadError}=await supabase.storage.from("portfolio-assets").upload(path,file,{upsert:false});
+   if(uploadError)throw uploadError;
+   imageUrl=supabase.storage.from("portfolio-assets").getPublicUrl(path).data.publicUrl;
+  }
+  const record={
+   full_name:String(values.get("full_name")||"").trim()||null,
+   position:String(values.get("position")||"").trim(),
+   bio:String(values.get("bio")||"").trim()||null,
+   image_url:imageUrl,
+   display_order:Number(values.get("display_order")||0),
+   is_published:form.elements.is_published.checked,
+   updated_at:new Date().toISOString()
+  };
+  const id=String(values.get("id")||"").trim();
+  const result=id
+   ? await supabase.from("team_members").update(record).eq("id",id)
+   : await supabase.from("team_members").insert(record);
+  if(result.error)throw result.error;
+  message("#team-status","Team profile saved successfully.");
+  form.reset();form.elements.id.value="";form.elements.display_order.value="0";form.elements.is_published.checked=true;
+  await loadTeam();
+ }catch(error){console.error("Team profile save failed:",error);message("#team-status",error.message||"Could not save team profile.")}
+ finally{button.disabled=false}
+});
+$("#team-reset")?.addEventListener("click",()=>{
+ teamForm.reset();teamForm.elements.id.value="";teamForm.elements.display_order.value="0";teamForm.elements.is_published.checked=true;message("#team-status","Form cleared.");
+});
