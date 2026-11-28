@@ -27,31 +27,37 @@ const status = document.querySelector("#form-status");
 
 form?.addEventListener("submit", async (event) => {
   event.preventDefault();
+  if (!form.reportValidity()) return;
+
   const submitButton = form.querySelector('button[type="submit"]');
   const values = new FormData(form);
   submitButton.disabled = true;
   submitButton.textContent = "Sending...";
   status.textContent = "Sending your enquiry securely...";
 
+  const guestCountValue = String(values.get("guest_count") || "").trim();
   const enquiry = {
     name: String(values.get("name") || "").trim(),
     email: String(values.get("email") || "").trim(),
     phone: String(values.get("phone") || "").trim(),
     service: String(values.get("service") || "").trim(),
+    event_date: String(values.get("event_date") || "").trim() || null,
+    event_location: String(values.get("event_location") || "").trim() || null,
+    guest_count: guestCountValue ? Number(guestCountValue) : null,
     message: String(values.get("message") || "").trim() || null
   };
 
-  const { error } = await supabase.from("enquiries").insert(enquiry);
-  if (error) {
+  try {
+    const { error } = await supabase.from("enquiries").insert(enquiry);
+    if (error) throw error;
+
+    form.reset();
+    status.textContent = "Thank you! Your enquiry has been received. Our team will contact you soon.";
+  } catch (error) {
     console.error("Enquiry submission failed:", error);
     status.textContent = "We couldn't send your enquiry just now. Please try again or contact us directly.";
+  } finally {
     submitButton.disabled = false;
     submitButton.textContent = "Send Enquiry ↗";
-    return;
   }
-
-  form.reset();
-  status.textContent = "Thank you! Your enquiry has been received. Our team will contact you soon.";
-  submitButton.disabled = false;
-  submitButton.textContent = "Send Enquiry ↗";
 });
