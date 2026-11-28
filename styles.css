@@ -14,3 +14,26 @@
 .testimonials{background:#fff}.testimonial-intro{max-width:760px;margin:-18px 0 28px;color:var(--muted);font-size:11px}.testimonial-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}.testimonial-card{position:relative;min-height:220px;padding:25px 22px;background:#f5f8fc;border:1px solid var(--line);border-top:3px solid var(--orange);border-radius:4px}.testimonial-mark{display:block;color:var(--blue);font:700 42px/1 var(--serif);height:34px}.testimonial-card p{font-size:12px;color:#596574;line-height:1.8;margin:9px 0 18px}.testimonial-card h3{font:700 16px var(--serif);margin:0 0 3px}.testimonial-card small{font-size:9px;color:var(--blue);font-weight:700;letter-spacing:.4px}
 @media(max-width:850px){.testimonial-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:500px){.testimonial-grid{grid-template-columns:1fr}.testimonial-card{min-height:0}}
+
+
+/* Refined Elshan service spotlight cards */
+.testimonials{position:relative;overflow:hidden;background:linear-gradient(145deg,#f5f8fd 0%,#fff 52%,#fff7f0 100%);padding-top:clamp(58px,7vw,92px);padding-bottom:clamp(58px,7vw,92px)}
+.testimonials:before{content:"";position:absolute;top:-95px;right:-75px;width:250px;height:250px;border:30px solid rgba(242,133,36,.08);border-radius:50%;pointer-events:none}
+.testimonials .section-heading{position:relative;z-index:1;margin-bottom:34px}
+.testimonials .section-heading>p{max-width:390px;line-height:1.8}
+.testimonial-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.testimonial-card{display:flex;flex-direction:column;min-height:235px;padding:22px 21px 20px;background:rgba(255,255,255,.96);border:1px solid #e4eaf2;border-top:4px solid var(--orange);border-radius:12px;box-shadow:0 10px 28px rgba(18,48,84,.07);transition:transform .22s ease,box-shadow .22s ease}
+.testimonial-card:nth-child(4n+2){border-top-color:var(--blue)}
+.testimonial-card:nth-child(4n+3){border-top-color:#e34b43}
+.testimonial-card:hover{transform:translateY(-5px);box-shadow:0 16px 34px rgba(18,48,84,.12)}
+.testimonial-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}
+.testimonial-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#fff2e6;font-size:24px}
+.testimonial-card:nth-child(4n+2) .testimonial-icon{background:#eaf2ff}
+.testimonial-card:nth-child(4n+3) .testimonial-icon{background:#fff0ef}
+.testimonial-number{font-size:11px;font-weight:800;letter-spacing:1.5px;color:#aab5c3}
+.testimonial-card p{flex:1;font-size:12px;color:#596574;line-height:1.85;margin:0 0 20px}
+.testimonial-card-footer{padding-top:14px;border-top:1px solid #edf0f4}
+.testimonial-card h3{font:700 16px var(--serif);margin:0 0 7px;color:var(--ink,#17263a)}
+.testimonial-card small{font-size:9px;color:var(--blue);font-weight:800;letter-spacing:1.1px}
+@media(max-width:1000px){.testimonial-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.testimonial-grid{grid-template-columns:1fr;gap:13px}.testimonial-card{min-height:0;padding:20px}.testimonials .section-heading{gap:12px}}
