@@ -239,3 +239,64 @@ form?.addEventListener("submit", async (event) => {
     submitButton.textContent = "Send Enquiry ↗";
   }
 });
+
+ 
+// Personal event countdown. The selected date stays on this device and is not saved.
+const countdownInput = document.querySelector("#countdown-date");
+const countdownStart = document.querySelector("#start-countdown");
+const countdownStatus = document.querySelector("#countdown-status");
+const countdownClock = document.querySelector("#countdown-clock");
+let countdownTarget = null;
+let countdownInterval = null;
+const countdownParts = {
+  days: document.querySelector("#countdown-days"),
+  hours: document.querySelector("#countdown-hours"),
+  minutes: document.querySelector("#countdown-minutes"),
+  seconds: document.querySelector("#countdown-seconds")
+};
+function updateEventCountdown() {
+  if (!countdownTarget) return;
+  const remaining = countdownTarget.getTime() - Date.now();
+  if (remaining <= 0) {
+    countdownParts.days.textContent = "00";
+    countdownParts.hours.textContent = "00";
+    countdownParts.minutes.textContent = "00";
+    countdownParts.seconds.textContent = "00";
+    countdownStatus.textContent = "It's time! Your special event day has arrived.";
+    clearInterval(countdownInterval);
+    countdownInterval = null;
+    return;
+  }
+  const totalSeconds = Math.floor(remaining / 1000);
+  countdownParts.days.textContent = String(Math.floor(totalSeconds / 86400)).padStart(2, "0");
+  countdownParts.hours.textContent = String(Math.floor((totalSeconds % 86400) / 3600)).padStart(2, "0");
+  countdownParts.minutes.textContent = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, "0");
+  countdownParts.seconds.textContent = String(totalSeconds % 60).padStart(2, "0");
+  countdownStatus.textContent = "Your countdown is live. Every second brings the celebration closer!";
+}
+countdownStart?.addEventListener("click", () => {
+  const selectedValue = countdownInput?.value;
+  const target = selectedValue ? new Date(selectedValue) : null;
+  if (!target || Number.isNaN(target.getTime())) {
+    countdownStatus.textContent = "Please choose your event date and time first.";
+    countdownInput?.focus();
+    return;
+  }
+  if (target.getTime() <= Date.now()) {
+    countdownStatus.textContent = "Please choose a future date and time.";
+    countdownInput?.focus();
+    return;
+  }
+  countdownTarget = target;
+  countdownClock.hidden = false;
+  if (countdownInterval) clearInterval(countdownInterval);
+  updateEventCountdown();
+  countdownInterval = setInterval(updateEventCountdown, 1000);
+});
+countdownInput?.addEventListener("change", () => {
+  if (countdownInterval) clearInterval(countdownInterval);
+  countdownInterval = null;
+  countdownTarget = null;
+  countdownClock.hidden = true;
+  countdownStatus.textContent = "Select Start countdown to begin with your new event date.";
+});
