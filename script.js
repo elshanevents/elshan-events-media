@@ -123,9 +123,16 @@ budgetUseButton?.addEventListener("click", () => {
   if (!latestBudgetItems.length) return;
   const enquiryForm = document.querySelector("#enquiry-form");
   const serviceSelect = enquiryForm?.elements.service;
-  if (serviceSelect) serviceSelect.value = latestBudgetItems.length === 1
-    ? (latestBudgetItems[0].name === "Catering Services" || latestBudgetItems[0].name === "Cafeteria Services" ? "Catering & Cafeteria" : latestBudgetItems[0].name)
-    : "Multiple services";
+  if (serviceSelect) {
+    const selectedName = latestBudgetItems[0].name;
+    serviceSelect.value = latestBudgetItems.length > 1
+      ? "Multiple services"
+      : (selectedName === "Catering Services" || selectedName === "Cafeteria Services"
+        ? "Catering & Cafeteria"
+        : selectedName === "Live Band" || selectedName === "MC Services"
+          ? "Live Band & MC"
+          : selectedName);
+  }
   const catering = latestBudgetItems.find(item => item.name === "Catering Services");
   const cafeteria = latestBudgetItems.find(item => item.name === "Cafeteria Services");
   if (catering && enquiryForm?.elements.guest_count) enquiryForm.elements.guest_count.value = catering.quantity;
