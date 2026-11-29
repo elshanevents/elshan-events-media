@@ -144,6 +144,62 @@ budgetUseButton?.addEventListener("click", () => {
 });
 updateBudgetEstimate();
 
+// Public event date availability checker. The database function exposes only a yes/no result.
+const availabilityInput = document.querySelector("#availability-date");
+const availabilityButton = document.querySelector("#check-availability");
+const availabilityStatus = document.querySelector("#availability-status");
+const useAvailableDate = document.querySelector("#use-available-date");
+const eventDateField = document.querySelector('#enquiry-form [name="event_date"]');
+const todayLocal = new Date();
+const localDateString = [todayLocal.getFullYear(), String(todayLocal.getMonth()+1).padStart(2,"0"), String(todayLocal.getDate()).padStart(2,"0")].join("-");
+if (availabilityInput) availabilityInput.min = localDateString;
+let verifiedAvailableDate = null;
+availabilityInput?.addEventListener("change", () => {
+  verifiedAvailableDate = null;
+  useAvailableDate.hidden = true;
+  availabilityStatus.textContent = "Select Check date to verify this date.";
+});
+availabilityButton?.addEventListener("click", async () => {
+  const selectedDate = availabilityInput.value;
+  verifiedAvailableDate = null;
+  useAvailableDate.hidden = true;
+  if (!selectedDate) {
+    availabilityStatus.textContent = "Please choose an event date first.";
+    availabilityInput.focus();
+    return;
+  }
+  if (selectedDate < localDateString) {
+    availabilityStatus.textContent = "Please choose today or a future date.";
+    return;
+  }
+  availabilityButton.disabled = true;
+  availabilityButton.textContent = "Checking…";
+  availabilityStatus.textContent = "Checking confirmed bookings and reserved dates…";
+  try {
+    const { data, error } = await supabase.rpc("check_event_date_available", { p_event_date: selectedDate });
+    if (error) throw error;
+    if (data === true) {
+      verifiedAvailableDate = selectedDate;
+      availabilityStatus.textContent = "This date currently appears available! Send an enquiry so our team can review and confirm it.";
+      useAvailableDate.hidden = false;
+    } else {
+      availabilityStatus.textContent = "This date is currently unavailable or cannot be checked. Please choose another date or contact our team.";
+    }
+  } catch (error) {
+    console.error("Date availability check failed:", error);
+    availabilityStatus.textContent = "We couldn't check this date right now. Please contact our team to confirm availability.";
+  } finally {
+    availabilityButton.disabled = false;
+    availabilityButton.textContent = "Check date ↗";
+  }
+});
+useAvailableDate?.addEventListener("click", () => {
+  if (!verifiedAvailableDate || !eventDateField) return;
+  eventDateField.value = verifiedAvailableDate;
+  eventDateField.scrollIntoView({ behavior: "smooth", block: "center" });
+  eventDateField.focus({ preventScroll: true });
+});
+
 const form = document.querySelector("#enquiry-form");
 const status = document.querySelector("#form-status");
 
