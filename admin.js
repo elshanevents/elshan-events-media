@@ -49,7 +49,7 @@ async function loadEnquiries(){
  data.forEach(item=>{
   const article=document.createElement("article");article.className="enquiry";
   const title=document.createElement("h3");title.textContent=item.name+" · "+item.service;
-  const details=document.createElement("p");details.textContent=[item.email,item.phone,item.event_date?"Event date: "+item.event_date:null,item.event_location?"Location: "+item.event_location:null,item.guest_count?"Guests: "+item.guest_count:null,item.message].filter(Boolean).join(" · ");
+  const details=document.createElement("p");details.textContent=[item.email,item.phone,item.event_date?"Event date: "+item.event_date:null,item.event_location?"Location: "+item.event_location:null,item.guest_count?"Guests: "+item.guest_count:null,item.tracking_code?"Tracking code: "+item.tracking_code:null,item.message].filter(Boolean).join(" · ");
   const meta=document.createElement("div");meta.className="enquiry-meta";
   const date=document.createElement("small");date.textContent=new Date(item.created_at).toLocaleString();
   const select=document.createElement("select");
