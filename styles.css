@@ -121,3 +121,27 @@
 .developer-credit strong{color:#fff;font-weight:800}
 .developer-credit a{color:#ffad79;text-decoration:none}
 .developer-credit a:hover{text-decoration:underline}
+
+
+/* Interactive event budget calculator */
+.budget-calculator{background:linear-gradient(145deg,#f5f8fd 0%,#fff 55%,#fff7f0 100%)}
+.budget-intro{margin:-14px 0 25px;color:var(--muted);font-size:12px;line-height:1.8}
+.budget-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.budget-option{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 18px;background:#fff;border:1px solid #e2e9f2;border-radius:10px;box-shadow:0 5px 18px rgba(18,48,84,.045)}
+.budget-option-main{display:flex;align-items:center;gap:12px;min-width:0}
+.budget-option-main input{width:19px;height:19px;accent-color:var(--blue);flex:0 0 auto}
+.budget-option-main span{display:grid;gap:4px}
+.budget-option-main strong{font-size:13px;color:var(--ink)}
+.budget-option-main small{font-size:10px;color:var(--muted)}
+.budget-option>input[type=number]{width:88px;min-width:70px;padding:9px 8px;border:1px solid var(--line);border-radius:6px;font:600 12px var(--sans);color:var(--ink)}
+.budget-result{display:grid;grid-template-columns:1fr 1.2fr;gap:20px;align-items:center;margin-top:22px;padding:25px;background:linear-gradient(125deg,#075ebd,#0878ed);border-radius:12px;color:#fff;box-shadow:0 12px 30px rgba(7,94,189,.16)}
+.budget-result .eyebrow{margin:0 0 8px;color:#d9eaff;font-size:9px;font-weight:800;letter-spacing:1.2px}
+.budget-result>div:first-child>strong{display:block;font-size:clamp(27px,4vw,38px);line-height:1.2}
+.budget-result>div:first-child>p:last-child{margin:7px 0 0;color:#e1efff;font-size:11px}
+.budget-breakdown{display:grid;gap:8px}
+.budget-breakdown-row{display:flex;justify-content:space-between;gap:12px;padding-bottom:7px;border-bottom:1px solid #ffffff35;font-size:11px;color:#edf5ff}
+.budget-breakdown-row strong{white-space:nowrap;color:#fff}
+.budget-result .button{grid-column:1/-1;justify-self:start;background:#fff;color:var(--blue)}
+.budget-result .button:disabled{opacity:.55;cursor:not-allowed}
+.budget-disclaimer{max-width:900px;margin:15px 0 0;color:var(--muted);font-size:10px;line-height:1.8}
+@media(max-width:650px){.budget-grid{grid-template-columns:1fr}.budget-result{grid-template-columns:1fr;padding:20px}.budget-result .button{grid-column:1}.budget-option{padding:14px}.budget-option>input[type=number]{width:76px}}
