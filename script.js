@@ -300,3 +300,113 @@ countdownInput?.addEventListener("change", () => {
   countdownClock.hidden = true;
   countdownStatus.textContent = "Select Start countdown to begin with your new event date.";
 });
+
+
+// Online quotation generator. Estimates are calculated locally from published starting rates.
+const quoteRates = {
+  "Catering Services": { rate: 800, unit: "guests" },
+  "Cafeteria Services": { rate: 250, unit: "meals" },
+  "Photography": { rate: 8000, unit: "package" },
+  "Videography": { rate: 12000, unit: "package" },
+  "Live Band": { rate: 20000, unit: "performance" },
+  "MC Services": { rate: 5000, unit: "event" },
+  "Event Decorations": { rate: 15000, unit: "setup" },
+  "Graphic Design": { rate: 500, unit: "design" }
+};
+const quoteForm = document.querySelector("#quote-form");
+const quoteStatus = document.querySelector("#quote-form-status");
+const quotePreview = document.querySelector("#quotation-preview");
+const quoteMoney = value => new Intl.NumberFormat("en-KE", { maximumFractionDigits: 0 }).format(value);
+let currentQuote = null;
+
+quoteForm?.addEventListener("submit", event => {
+  event.preventDefault();
+  const formValues = new FormData(quoteForm);
+  const items = [...quoteForm.querySelectorAll("[data-quote-service]:checked")].map(check => {
+    const name = check.dataset.quoteService;
+    const rate = quoteRates[name];
+    const quantityField = quoteForm.querySelector('[data-quote-quantity="' + name + '"]');
+    const quantity = Math.max(1, Math.min(Number(quantityField?.max || 100000), Math.floor(Number(quantityField?.value) || 1)));
+    if (quantityField) quantityField.value = quantity;
+    return { name, rate: rate.rate, unit: rate.unit, quantity, amount: rate.rate * quantity };
+  });
+  if (!items.length) {
+    quoteStatus.textContent = "Please select at least one service before generating your quotation.";
+    return;
+  }
+  const total = items.reduce((sum, item) => sum + item.amount, 0);
+  const now = new Date();
+  const reference = "EL-" + now.getFullYear() + String(now.getMonth()+1).padStart(2,"0") + String(now.getDate()).padStart(2,"0") + "-" + Math.random().toString(36).slice(2,6).toUpperCase();
+  currentQuote = {
+    reference, prepared: now.toLocaleDateString("en-KE", { day:"numeric", month:"long", year:"numeric" }),
+    name: String(formValues.get("client_name") || "").trim(),
+    phone: String(formValues.get("client_phone") || "").trim(),
+    email: String(formValues.get("client_email") || "").trim(),
+    eventType: String(formValues.get("event_type") || "").trim(),
+    date: String(formValues.get("event_date") || "").trim(),
+    location: String(formValues.get("event_location") || "").trim(),
+    guests: String(formValues.get("guest_count") || "").trim(),
+    notes: String(formValues.get("extra_notes") || "").trim(),
+    items, total
+  };
+  document.querySelector("#quote-reference").textContent = reference;
+  document.querySelector("#quote-prepared").textContent = currentQuote.prepared;
+  const clientDetails = document.querySelector("#quote-client-details");
+  clientDetails.replaceChildren();
+  const detailPairs = [
+    ["Prepared for", currentQuote.name], ["Phone", currentQuote.phone], ["Email", currentQuote.email],
+    ["Event", currentQuote.eventType], ["Event date", currentQuote.date], ["Location", currentQuote.location],
+    ["Expected guests", currentQuote.guests], ["Additional details", currentQuote.notes]
+  ].filter(pair => pair[1]);
+  detailPairs.forEach(([label, value]) => {
+    const p = document.createElement("p");
+    const strong = document.createElement("strong");
+    strong.textContent = label + ": ";
+    p.append(strong, document.createTextNode(value));
+    clientDetails.append(p);
+  });
+  const lines = document.querySelector("#quote-lines");
+  lines.replaceChildren();
+  items.forEach(item => {
+    const tr = document.createElement("tr");
+    [item.name, item.quantity + " " + item.unit, "KSh " + quoteMoney(item.rate), "KSh " + quoteMoney(item.amount)].forEach(value => {
+      const td = document.createElement("td");
+      td.textContent = value;
+      tr.append(td);
+    });
+    lines.append(tr);
+  });
+  document.querySelector("#quote-total").textContent = "KSh " + quoteMoney(total);
+  quotePreview.hidden = false;
+  quoteStatus.textContent = "Your quotation is ready below. You can print it or save it as a PDF.";
+  quotePreview.scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
+document.querySelector("#quote-print")?.addEventListener("click", () => {
+  if (!currentQuote) return;
+  window.print();
+});
+
+document.querySelector("#quote-enquiry")?.addEventListener("click", () => {
+  if (!currentQuote) return;
+  const enquiry = document.querySelector("#enquiry-form");
+  if (!enquiry) return;
+  if (currentQuote.name) enquiry.elements.name.value = currentQuote.name;
+  if (currentQuote.email) enquiry.elements.email.value = currentQuote.email;
+  if (currentQuote.phone) enquiry.elements.phone.value = currentQuote.phone;
+  if (currentQuote.date) enquiry.elements.event_date.value = currentQuote.date;
+  if (currentQuote.location) enquiry.elements.event_location.value = currentQuote.location;
+  if (currentQuote.guests) enquiry.elements.guest_count.value = currentQuote.guests;
+  const names = currentQuote.items.map(item => item.name);
+  enquiry.elements.service.value = names.length > 1 ? "Multiple services" :
+    (names[0] === "Catering Services" || names[0] === "Cafeteria Services" ? "Catering & Cafeteria" :
+    names[0] === "Live Band" || names[0] === "MC Services" ? "Live Band & MC" : names[0]);
+  const breakdown = currentQuote.items.map(item => item.name + ": " + item.quantity + " " + item.unit + " × KSh " + quoteMoney(item.rate) + " = KSh " + quoteMoney(item.amount)).join("\n");
+  enquiry.elements.message.value = "Please review my online quotation request. Reference: " + currentQuote.reference +
+    (currentQuote.eventType ? "\nEvent type: " + currentQuote.eventType : "") +
+    "\n" + breakdown + "\nEstimated starting total: KSh " + quoteMoney(currentQuote.total) +
+    (currentQuote.notes ? "\nAdditional details: " + currentQuote.notes : "") +
+    "\nI understand this is an indicative estimate and request your formal quotation.";
+  enquiry.scrollIntoView({ behavior: "smooth", block: "start" });
+  enquiry.elements.message.focus({ preventScroll: true });
+});

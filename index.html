@@ -16,12 +16,12 @@
 <title>Elshan Events and Media | Event Planning, Catering &amp; Creative Media</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261129-countdown1"><script type="module" src="script.js?v=20261129-countdown1"></script>
+<link rel="stylesheet" href="styles.css?v=20261129-quotation1"><script type="module" src="script.js?v=20261129-quotation1"></script>
 </head>
 <body>
 <header class="site-header"><a class="brand" href="#home"><img src="logo.svg" alt="Elshan Events and Media logo"></a>
 <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button>
-<nav class="main-nav"><a href="#home">Home</a><a href="#about">About</a><a href="#why-us">Why Choose Us</a><a href="#team">Our Team</a><a href="#services">Services</a><a href="#gallery">Gallery</a><a href="#packages">Packages</a><a href="#budget-calculator">Budget Calculator</a><a href="#availability">Check Date</a><a href="#event-countdown">Event Countdown</a><a href="#faq">FAQs</a><a href="admin.html" class="admin-nav" rel="nofollow">Admin Login</a><a class="nav-cta" href="#book">Book Us</a></nav></header>
+<nav class="main-nav"><a href="#home">Home</a><a href="#about">About</a><a href="#why-us">Why Choose Us</a><a href="#team">Our Team</a><a href="#services">Services</a><a href="#gallery">Gallery</a><a href="#packages">Packages</a><a href="#budget-calculator">Budget Calculator</a><a href="#availability">Check Date</a><a href="#event-countdown">Event Countdown</a><a href="#quotation-generator">Get Quote</a><a href="#faq">FAQs</a><a href="admin.html" class="admin-nav" rel="nofollow">Admin Login</a><a class="nav-cta" href="#book">Book Us</a></nav></header>
 <main>
 <section class="hero" id="home"><div class="hero-content"><p class="eyebrow">EVENTS · HOSPITALITY · CREATIVE MEDIA</p><h1>We make your<br><span>moments memorable.</span></h1><p class="hero-copy">From beautifully styled celebrations and delicious catering to professional photography and video, we bring every detail together with creativity and care.</p><div class="hero-actions"><a class="button button-orange" href="#book">Plan Your Event <span>↗</span></a><a class="button button-outline" href="#services">Explore our services</a><a class="button button-outline" href="elshan-events-brochure.pdf.pdf" download>Download Our Brochure ↓</a></div><div class="hero-proof"><span>✦ Thoughtful planning</span><span>✦ Creative execution</span><span>✦ Memories that last</span></div></div>
 <div class="hero-visual"><img src="https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1300&q=85" alt="Beautifully decorated celebration venue"><div class="image-note"><b>YOUR VISION, OUR PASSION</b><span>Making every moment count.</span></div></div></section>
@@ -90,6 +90,48 @@
 <div class="budget-result" aria-live="polite"><div><p class="eyebrow">YOUR ESTIMATED STARTING TOTAL</p><strong id="budget-total">KSh 0</strong><p id="budget-summary">Select one or more services to calculate your estimate.</p></div><div id="budget-breakdown" class="budget-breakdown"></div><button class="button button-orange" id="budget-use-estimate" type="button" disabled>Use this estimate in my enquiry ↗</button></div>
 <p class="budget-disclaimer">This is an estimate, not a formal quotation or confirmed booking. Transport, venue hire, equipment rental, extra hours, special menus, taxes where applicable and other add-ons may affect the final price. Our team will confirm your quotation after reviewing your requirements.</p>
 </section>
+
+<section class="quotation-generator section" id="quotation-generator">
+  <div class="section-heading"><div><p class="eyebrow">YOUR EVENT, YOUR PLAN</p><h2>Build your event <em>quotation</em></h2></div><p>Choose the services you need, add your event details and create a personalised starting estimate.</p></div>
+  <p class="quotation-intro">Complete the details below and select your services. Your quotation is prepared instantly on this device; no information is saved until you choose to send an enquiry.</p>
+  <form class="quotation-form" id="quote-form">
+    <div class="quotation-details">
+      <label>Your name <input name="client_name" type="text" placeholder="Your full name"></label>
+      <label>Phone / WhatsApp <input name="client_phone" type="tel" placeholder="Your contact number"></label>
+      <label>Email address <input name="client_email" type="email" placeholder="you@example.com"></label>
+      <label>Event type <input name="event_type" type="text" placeholder="e.g. Wedding, birthday, corporate"></label>
+      <label>Event date <input name="event_date" type="date"></label>
+      <label>Event location <input name="event_location" type="text" placeholder="Town or venue"></label>
+      <label>Expected guests <input name="guest_count" type="number" min="1" max="100000" placeholder="e.g. 100"></label>
+    </div>
+    <h3 class="quotation-subheading">Choose your services</h3>
+    <div class="quotation-service-grid">
+      <label class="quotation-service"><span><input type="checkbox" data-quote-service="Catering Services"><strong>Catering Services</strong><small>KSh 800 per guest</small></span><input type="number" min="1" max="100000" value="100" data-quote-quantity="Catering Services" aria-label="Catering guest quantity"></label>
+      <label class="quotation-service"><span><input type="checkbox" data-quote-service="Cafeteria Services"><strong>Cafeteria Services</strong><small>KSh 250 per meal</small></span><input type="number" min="1" max="100000" value="100" data-quote-quantity="Cafeteria Services" aria-label="Cafeteria meal quantity"></label>
+      <label class="quotation-service"><span><input type="checkbox" data-quote-service="Photography"><strong>Photography</strong><small>KSh 8,000 per package</small></span><input type="number" min="1" max="20" value="1" data-quote-quantity="Photography" aria-label="Photography package quantity"></label>
+      <label class="quotation-service"><span><input type="checkbox" data-quote-service="Videography"><strong>Videography</strong><small>KSh 12,000 per package</small></span><input type="number" min="1" max="20" value="1" data-quote-quantity="Videography" aria-label="Videography package quantity"></label>
+      <label class="quotation-service"><span><input type="checkbox" data-quote-service="Live Band"><strong>Live Band</strong><small>KSh 20,000 per performance</small></span><input type="number" min="1" max="10" value="1" data-quote-quantity="Live Band" aria-label="Live band performance quantity"></label>
+      <label class="quotation-service"><span><input type="checkbox" data-quote-service="MC Services"><strong>MC Services</strong><small>KSh 5,000 per event</small></span><input type="number" min="1" max="10" value="1" data-quote-quantity="MC Services" aria-label="MC event quantity"></label>
+      <label class="quotation-service"><span><input type="checkbox" data-quote-service="Event Decorations"><strong>Event Decorations</strong><small>KSh 15,000 per setup</small></span><input type="number" min="1" max="10" value="1" data-quote-quantity="Event Decorations" aria-label="Decoration setup quantity"></label>
+      <label class="quotation-service"><span><input type="checkbox" data-quote-service="Graphic Design"><strong>Graphic Design</strong><small>KSh 500 per design</small></span><input type="number" min="1" max="100" value="1" data-quote-quantity="Graphic Design" aria-label="Graphic design quantity"></label>
+    </div>
+    <label class="quotation-notes">Additional details <textarea name="extra_notes" rows="3" placeholder="Theme, menu preferences, coverage hours or anything else we should know..."></textarea></label>
+    <p class="quotation-form-status" id="quote-form-status" role="status" aria-live="polite">Select at least one service to generate your estimate.</p>
+    <button class="button button-orange" type="submit">Generate my quotation ↗</button>
+  </form>
+  <div class="quotation-preview" id="quotation-preview" hidden>
+    <div class="quotation-preview-head"><img src="logo.svg" alt="Elshan Events and Media logo"><div><p class="eyebrow">CREATING MOMENTS. CAPTURING MEMORIES.</p><h3>Event Quotation</h3><p>Elshan Events and Media</p></div></div>
+    <div class="quotation-meta"><p><strong>Quotation reference:</strong> <span id="quote-reference"></span></p><p><strong>Date prepared:</strong> <span id="quote-prepared"></span></p></div>
+    <div class="quotation-client" id="quote-client-details"></div>
+    <div class="quotation-table-wrap"><table class="quotation-table"><thead><tr><th>Service</th><th>Quantity</th><th>Starting rate</th><th>Amount</th></tr></thead><tbody id="quote-lines"></tbody></table></div>
+    <div class="quotation-total"><span>Estimated starting total</span><strong id="quote-total">KSh 0</strong></div>
+    <p class="quotation-disclaimer">IMPORTANT: This is an indicative estimate based on published starting prices, not a formal offer, confirmed booking or final invoice. Transport, venue hire, equipment rental, extra hours, special menus, taxes where applicable and other add-ons may affect the final price. Final pricing and availability will be confirmed by the Elshan Events and Media team after reviewing your requirements.</p>
+    <p class="quotation-contact">For confirmation, contact Elshan Events and Media: +254 757 783 275 · +254 703 628 183</p>
+    <div class="quotation-actions"><button class="button button-orange" id="quote-print" type="button">Download / Print PDF ↓</button><button class="button button-outline" id="quote-enquiry" type="button">Send this quotation as an enquiry ↗</button></div>
+  </div>
+  <p class="quotation-note">Your estimate is created in your browser. Use “Download / Print PDF” and choose “Save as PDF” in your print options. Generating a quotation does not reserve an event date.</p>
+</section>
+
 <section class="faq section" id="faq"><div class="section-heading"><div><p class="eyebrow">GOOD TO KNOW</p><h2>Frequently asked <em>questions</em></h2></div><p>A few helpful answers as you plan your occasion with Elshan Events and Media.</p></div><div class="faq-list">
 <details class="faq-item"><summary>What services does Elshan Events and Media offer?</summary><p>We offer catering and cafeteria services, photography, videography, live band entertainment, MC services, event decorations and graphic design.</p></details>
 <details class="faq-item"><summary>How do I request a quotation?</summary><p>Use the enquiry form on this website. Share the services you need, event date, location and estimated number of guests so our team can understand your request.</p></details>

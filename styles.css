@@ -172,3 +172,57 @@
 .countdown-unit span{font-size:10px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:#e2efff}
 .countdown-note{max-width:850px;margin:13px auto 0;color:var(--muted);font-size:10px;line-height:1.8}
 @media(max-width:560px){.countdown-panel{padding:18px}.countdown-controls{align-items:stretch;flex-direction:column}.countdown-controls .button{width:100%}.countdown-clock{gap:7px}.countdown-unit{padding:15px 5px}.countdown-unit span{font-size:8px;letter-spacing:.8px}}
+
+
+/* Online quotation generator */
+.quotation-generator{background:linear-gradient(145deg,#f3f8ff 0%,#fff 55%,#fff7f0 100%)}
+.quotation-intro,.quotation-note{max-width:900px;color:var(--muted);font-size:11px;line-height:1.85}
+.quotation-form{padding:25px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 9px 28px rgba(18,48,84,.06)}
+.quotation-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.quotation-details label,.quotation-notes{display:grid;gap:6px;color:#515d6b;font-size:11px;font-weight:800}
+.quotation-details input,.quotation-notes textarea{width:100%;padding:12px 13px;border:1px solid #d9e2ed;border-radius:6px;background:#fff;font:12px var(--sans);color:var(--ink)}
+.quotation-subheading{margin:25px 0 12px;font:700 20px var(--serif)}
+.quotation-service-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.quotation-service{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px;background:#f8faff;border:1px solid var(--line);border-radius:8px}
+.quotation-service>span{display:grid;grid-template-columns:19px 1fr;column-gap:8px;align-items:center}
+.quotation-service>span input{grid-row:span 2;width:17px;height:17px;accent-color:var(--blue)}
+.quotation-service strong{font-size:11px;color:var(--ink)}
+.quotation-service small{grid-column:2;color:var(--muted);font-size:9px}
+.quotation-service>input{width:75px;min-width:60px;padding:8px;border:1px solid var(--line);border-radius:5px;font:600 11px var(--sans)}
+.quotation-notes{margin-top:17px}
+.quotation-notes textarea{resize:vertical}
+.quotation-form-status{margin:15px 0;color:var(--muted);font-size:11px}
+.quotation-form>.button{margin-top:3px}
+.quotation-preview{margin-top:25px;padding:30px;background:#fff;border:1px solid #dfe7f1;border-radius:12px;box-shadow:0 10px 28px rgba(18,48,84,.07);color:#17263a}
+.quotation-preview[hidden]{display:none}
+.quotation-preview-head{display:flex;align-items:center;gap:20px;padding-bottom:20px;border-bottom:2px solid #0878ed}
+.quotation-preview-head img{width:105px;height:90px;object-fit:contain}
+.quotation-preview-head h3{margin:0;font:700 29px var(--serif)}
+.quotation-preview-head p:last-child{margin:4px 0;color:#69717d;font-size:11px}
+.quotation-meta{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;margin:16px 0}
+.quotation-meta p,.quotation-client p{margin:5px 0;font-size:10px;line-height:1.6}
+.quotation-client{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 20px;padding:15px;background:#f5f8fc;border-radius:7px}
+.quotation-table-wrap{overflow-x:auto;margin-top:20px}
+.quotation-table{width:100%;border-collapse:collapse;font-size:10px;text-align:left}
+.quotation-table th{background:#eef4fc;color:#174a82;font-weight:800}
+.quotation-table th,.quotation-table td{padding:11px 9px;border-bottom:1px solid #e6ebf2}
+.quotation-table th:not(:first-child),.quotation-table td:not(:first-child){text-align:right;white-space:nowrap}
+.quotation-total{display:flex;justify-content:space-between;gap:15px;align-items:center;margin-top:18px;padding:17px 19px;background:#edf5ff;border-left:4px solid var(--orange);border-radius:6px}
+.quotation-total span{font-size:12px;font-weight:800}
+.quotation-total strong{color:var(--blue);font-size:23px}
+.quotation-disclaimer{margin:18px 0 8px;color:#69717d;font-size:9px;line-height:1.8}
+.quotation-contact{font-size:10px;font-weight:700;color:#174a82}
+.quotation-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.quotation-actions .button{font-size:10px}
+.quotation-note{margin-top:12px}
+@media(max-width:620px){.quotation-form,.quotation-preview{padding:17px}.quotation-details,.quotation-service-grid,.quotation-client{grid-template-columns:1fr}.quotation-service{padding:12px}.quotation-preview-head img{width:76px;height:70px}.quotation-preview-head h3{font-size:23px}.quotation-actions{flex-direction:column}.quotation-actions .button{width:100%;text-align:center}.quotation-meta{display:block}}
+@media print{
+  @page{size:A4;margin:14mm}
+  body *{visibility:hidden!important}
+  #quotation-preview,#quotation-preview *{visibility:visible!important}
+  #quotation-preview{display:block!important;position:absolute!important;left:0!important;top:0!important;width:100%!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+  #quotation-preview .quotation-actions{display:none!important}
+  #quotation-preview .quotation-preview-head{break-inside:avoid}
+  #quotation-preview .quotation-table tr{break-inside:avoid}
+  #quotation-preview .quotation-total{break-inside:avoid}
+}
