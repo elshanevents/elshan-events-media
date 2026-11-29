@@ -7,7 +7,7 @@ function message(selector,text){$(selector).textContent=text}
 async function showDashboard(session){
   const {data:isAdmin,error}=await supabase.rpc("is_elshan_admin");
   if(error||!isAdmin){await supabase.auth.signOut();message("#login-status","This account is not authorised for the admin dashboard.");return}
-  loginPanel.hidden=true;recoveryPanel.hidden=true;dashboard.hidden=false;await Promise.all([loadEnquiries(),loadGallery(),loadSettings(),loadTeam()]);
+  loginPanel.hidden=true;recoveryPanel.hidden=true;dashboard.hidden=false;await Promise.all([loadEnquiries(),loadGallery(),loadSettings(),loadTeam(),loadDateBlocks()]);
 }
 if(recoveryMode){
   loginPanel.hidden=true;recoveryPanel.hidden=false;
@@ -163,4 +163,39 @@ teamForm?.addEventListener("submit",async e=>{
 });
 $("#team-reset")?.addEventListener("click",()=>{
  teamForm.reset();teamForm.elements.id.value="";teamForm.elements.display_order.value="0";teamForm.elements.is_published.checked=true;message("#team-status","Form cleared.");
+});
+
+
+// Administrators can block or reopen dates. Public users receive only a yes/no RPC result.
+async function loadDateBlocks(){
+ const box=$("#date-block-list");box.textContent="Loading unavailable dates…";
+ const {data,error}=await supabase.from("event_date_blocks").select("event_date,note").order("event_date",{ascending:true});
+ if(error){box.textContent=error.message;return}
+ box.replaceChildren();
+ if(!data.length){box.textContent="No dates are currently blocked.";return}
+ data.forEach(item=>{
+  const row=document.createElement("article");row.className="date-block-row";
+  const details=document.createElement("div");
+  const date=document.createElement("strong");date.textContent=new Date(item.event_date+"T00:00:00").toLocaleDateString(undefined,{weekday:"short",year:"numeric",month:"long",day:"numeric"});
+  const note=document.createElement("small");note.textContent=item.note||"Unavailable";
+  details.append(date,note);
+  const remove=document.createElement("button");remove.type="button";remove.className="secondary";remove.textContent="Reopen date";
+  remove.addEventListener("click",async()=>{
+   if(!confirm("Remove this unavailable date and allow new enquiries for it?"))return;
+   const {error:removeError}=await supabase.from("event_date_blocks").delete().eq("event_date",item.event_date);
+   if(removeError){message("#date-block-status",removeError.message);return}
+   message("#date-block-status","Date reopened.");await loadDateBlocks();
+  });
+  row.append(details,remove);box.append(row);
+ });
+}
+$("#date-block-form")?.addEventListener("submit",async e=>{
+ e.preventDefault();const form=e.currentTarget,values=new FormData(form),button=form.querySelector('button[type="submit"]');
+ const eventDate=String(values.get("event_date")||"");const note=String(values.get("note")||"").trim()||null;
+ if(!eventDate){message("#date-block-status","Choose a date first.");return}
+ button.disabled=true;message("#date-block-status","Saving unavailable date…");
+ const {error}=await supabase.from("event_date_blocks").upsert({event_date:eventDate,note},{onConflict:"event_date"});
+ if(error){message("#date-block-status",error.message)}
+ else{message("#date-block-status","Date marked unavailable.");form.reset();await loadDateBlocks()}
+ button.disabled=false;
 });
