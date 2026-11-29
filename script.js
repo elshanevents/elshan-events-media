@@ -214,7 +214,9 @@ form?.addEventListener("submit", async (event) => {
   status.textContent = "Sending your enquiry securely...";
 
   const guestCountValue = String(values.get("guest_count") || "").trim();
+  const trackingCode = Array.from(crypto.getRandomValues(new Uint8Array(10)), byte => byte.toString(16).padStart(2, "0")).join("").toUpperCase();
   const enquiry = {
+    tracking_code: trackingCode,
     name: String(values.get("name") || "").trim(),
     email: String(values.get("email") || "").trim(),
     phone: String(values.get("phone") || "").trim(),
@@ -230,7 +232,7 @@ form?.addEventListener("submit", async (event) => {
     if (error) throw error;
 
     form.reset();
-    status.textContent = "Thank you! Your enquiry has been received. Our team will contact you soon.";
+    status.textContent = "Thank you! Your enquiry has been received. Your tracking code is " + trackingCode + ". Save this code and use it with the same phone number in Track Booking to check updates.";
   } catch (error) {
     console.error("Enquiry submission failed:", error);
     status.textContent = "We couldn't send your enquiry just now. Please try again or contact us directly.";
@@ -425,4 +427,60 @@ document.querySelectorAll(".inspiration-choose").forEach(button => {
     enquiry.scrollIntoView({ behavior: "smooth", block: "start" });
     message.focus({ preventScroll: true });
   });
+});
+
+
+// Customer booking tracker. The database returns only status and basic event details
+// after matching the private tracking code and the phone number supplied at booking.
+const trackerForm = document.querySelector("#tracker-form");
+const trackerStatus = document.querySelector("#tracker-status");
+const trackerResult = document.querySelector("#tracker-result");
+const trackerStatusText = {
+  new: "Received — our team has your enquiry.",
+  contacted: "Contacted — our team has reached out.",
+  quoted: "Quotation sent — please check your phone or email.",
+  confirmed: "Confirmed — your booking has been confirmed by our team.",
+  completed: "Completed — thank you for choosing Elshan Events.",
+  cancelled: "Cancelled — contact our team if you need assistance."
+};
+trackerForm?.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!trackerForm.reportValidity()) return;
+  const values = new FormData(trackerForm);
+  const code = String(values.get("tracking_code") || "").trim().toUpperCase();
+  const phone = String(values.get("phone") || "").trim();
+  const button = trackerForm.querySelector('button[type="submit"]');
+  trackerResult.hidden = true;
+  trackerResult.replaceChildren();
+  trackerStatus.textContent = "Checking your enquiry securely…";
+  button.disabled = true;
+  try {
+    const { data, error } = await supabase.rpc("track_customer_enquiry", {
+      p_tracking_code: code,
+      p_phone: phone
+    });
+    if (error) throw error;
+    const record = Array.isArray(data) ? data[0] : data;
+    if (!record) {
+      trackerStatus.textContent = "We couldn't find a matching enquiry. Check your tracking code and enter the same phone number used when submitting it.";
+      return;
+    }
+    const heading = document.createElement("h3");
+    heading.textContent = trackerStatusText[record.enquiry_status] || "Your enquiry status has been updated.";
+    const detail = document.createElement("p");
+    detail.textContent = "Service: " + record.service +
+      (record.event_date ? " · Event date: " + record.event_date : "") +
+      " · Submitted: " + new Date(record.submitted_at).toLocaleDateString("en-KE", { day:"numeric", month:"short", year:"numeric" });
+    const badge = document.createElement("span");
+    badge.className = "tracker-state";
+    badge.textContent = String(record.enquiry_status || "updated").toUpperCase();
+    trackerResult.append(badge, heading, detail);
+    trackerResult.hidden = false;
+    trackerStatus.textContent = "Enquiry found. This status reflects the latest update made by our team.";
+  } catch (error) {
+    console.error("Booking tracker failed:", error);
+    trackerStatus.textContent = "We couldn't check your enquiry right now. Please try again later or contact our team.";
+  } finally {
+    button.disabled = false;
+  }
 });

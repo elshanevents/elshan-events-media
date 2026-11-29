@@ -16,12 +16,12 @@
 <title>Elshan Events and Media | Event Planning, Catering &amp; Creative Media</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261129-inspiration1"><script type="module" src="script.js?v=20261129-inspiration1"></script>
+<link rel="stylesheet" href="styles.css?v=20261129-tracker1"><script type="module" src="script.js?v=20261129-tracker1"></script>
 </head>
 <body>
 <header class="site-header"><a class="brand" href="#home"><img src="logo.svg" alt="Elshan Events and Media logo"></a>
 <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button>
-<nav class="main-nav"><a href="#home">Home</a><a href="#about">About</a><a href="#why-us">Why Choose Us</a><a href="#team">Our Team</a><a href="#services">Services</a><a href="#gallery">Gallery</a><a href="#event-inspiration">Event Ideas</a><a href="#packages">Packages</a><a href="#budget-calculator">Budget Calculator</a><a href="#availability">Check Date</a><a href="#event-countdown">Event Countdown</a><a href="#quotation-generator">Get Quote</a><a href="#faq">FAQs</a><a href="admin.html" class="admin-nav" rel="nofollow">Admin Login</a><a class="nav-cta" href="#book">Book Us</a></nav></header>
+<nav class="main-nav"><a href="#home">Home</a><a href="#about">About</a><a href="#why-us">Why Choose Us</a><a href="#team">Our Team</a><a href="#services">Services</a><a href="#gallery">Gallery</a><a href="#event-inspiration">Event Ideas</a><a href="#booking-tracker">Track Booking</a><a href="#packages">Packages</a><a href="#budget-calculator">Budget Calculator</a><a href="#availability">Check Date</a><a href="#event-countdown">Event Countdown</a><a href="#quotation-generator">Get Quote</a><a href="#faq">FAQs</a><a href="admin.html" class="admin-nav" rel="nofollow">Admin Login</a><a class="nav-cta" href="#book">Book Us</a></nav></header>
 <main>
 <section class="hero" id="home"><div class="hero-content"><p class="eyebrow">EVENTS · HOSPITALITY · CREATIVE MEDIA</p><h1>We make your<br><span>moments memorable.</span></h1><p class="hero-copy">From beautifully styled celebrations and delicious catering to professional photography and video, we bring every detail together with creativity and care.</p><div class="hero-actions"><a class="button button-orange" href="#book">Plan Your Event <span>↗</span></a><a class="button button-outline" href="#services">Explore our services</a><a class="button button-outline" href="elshan-events-brochure.pdf.pdf" download>Download Our Brochure ↓</a></div><div class="hero-proof"><span>✦ Thoughtful planning</span><span>✦ Creative execution</span><span>✦ Memories that last</span></div></div>
 <div class="hero-visual"><img src="https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1300&q=85" alt="Beautifully decorated celebration venue"><div class="image-note"><b>YOUR VISION, OUR PASSION</b><span>Making every moment count.</span></div></div></section>
@@ -177,6 +177,18 @@
 <div class="availability-panel"><label for="availability-date">Your preferred event date</label><div class="availability-controls"><input id="availability-date" type="date" required><button class="button button-orange" id="check-availability" type="button">Check date ↗</button></div><p id="availability-status" class="availability-status" role="status" aria-live="polite">Availability is checked against confirmed bookings and dates reserved by our team.</p><button id="use-available-date" class="button button-blue" type="button" hidden>Use this date in my enquiry</button></div>
 <p class="availability-note">This is an initial availability check, not a confirmed reservation. Dates are only secured after our team reviews your request and confirms the booking.</p>
 </section>
+
+<section class="booking-tracker section" id="booking-tracker">
+  <div class="section-heading"><div><p class="eyebrow">KEEP UP TO DATE</p><h2>Track your <em>enquiry</em></h2></div><p>Already sent an enquiry? Use your tracking code and the phone number you provided to check its latest status.</p></div>
+  <form class="tracker-form" id="tracker-form">
+    <label>Tracking code<input name="tracking_code" type="text" minlength="20" maxlength="20" pattern="[A-Fa-f0-9]{20}" placeholder="20-character code" autocomplete="off" required></label>
+    <label>Phone / WhatsApp number<input name="phone" type="tel" placeholder="Same number used in your enquiry" autocomplete="tel" required></label>
+    <button class="button button-orange" type="submit">Track my enquiry ↗</button>
+    <p class="tracker-status" id="tracker-status" role="status">Your tracking code is shown after you submit a new enquiry. Keep it safe.</p>
+  </form>
+  <div class="tracker-result" id="tracker-result" hidden aria-live="polite"></div>
+</section>
+
 <section class="booking section" id="book"><div class="booking-copy"><p class="eyebrow">LET'S GET STARTED</p><h2>Make your next<br>event <em>happen.</em></h2><p>Share a few details and our team will get back to you about your enquiry.</p><div class="contact-line">✦ Creating Moments. Capturing Memories.</div></div>
 <form class="booking-form" id="enquiry-form"><label>Your name<input name="name" type="text" placeholder="Full name" required></label><label>Email address<input name="email" type="email" placeholder="you@example.com" required></label><label>Phone / WhatsApp<input name="phone" type="tel" placeholder="Your contact number" required></label><label>Event date<input name="event_date" type="date"></label><label>Event location<input name="event_location" type="text" placeholder="Venue or town"></label><label>Estimated number of guests<input name="guest_count" type="number" min="1" max="100000" placeholder="e.g. 100"></label><label>Service you need<select name="service" required><option value="">Choose a service</option><option>Catering &amp; Cafeteria</option><option>Photography</option><option>Videography</option><option>Live Band &amp; MC</option><option>Event Decorations</option><option>Graphic Design</option><option>Multiple services</option><option>Other</option></select></label><label class="wide">Tell us about your event<textarea name="message" rows="4" placeholder="Event date, location, guest count and what you have in mind..."></textarea></label><button class="button button-orange" type="submit">Send Enquiry ↗</button><p class="form-status wide" id="form-status" role="status">Your enquiry will be sent securely to our team.</p></form></section>
 </main>
