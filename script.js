@@ -67,6 +67,76 @@ async function loadTeam() {
 }
 loadTeam();
 
+// Event budget calculator uses the published indicative starting prices.
+const budgetRates = {
+  "Catering Services": { rate: 800, unit: "guest" },
+  "Cafeteria Services": { rate: 250, unit: "meal" },
+  "Photography": { rate: 8000, unit: "package" },
+  "Videography": { rate: 12000, unit: "package" },
+  "Live Band": { rate: 20000, unit: "performance" },
+  "MC Services": { rate: 5000, unit: "event" },
+  "Event Decorations": { rate: 15000, unit: "setup" },
+  "Graphic Design": { rate: 500, unit: "design" }
+};
+const budgetChecks = [...document.querySelectorAll("[data-budget-service]")];
+const budgetTotal = document.querySelector("#budget-total");
+const budgetSummary = document.querySelector("#budget-summary");
+const budgetBreakdown = document.querySelector("#budget-breakdown");
+const budgetUseButton = document.querySelector("#budget-use-estimate");
+const money = amount => new Intl.NumberFormat("en-KE", { maximumFractionDigits: 0 }).format(amount);
+let latestBudgetItems = [];
+let latestBudgetTotal = 0;
+
+function updateBudgetEstimate() {
+  latestBudgetItems = budgetChecks.filter(check => check.checked).map(check => {
+    const name = check.dataset.budgetService;
+    const rate = budgetRates[name];
+    const quantityInput = document.querySelector('[data-budget-quantity="' + name + '"]');
+    const quantity = Math.max(1, Number(quantityInput?.value) || 1);
+    if (quantityInput && Number(quantityInput.value) !== quantity) quantityInput.value = quantity;
+    return { name, quantity, unit: rate.unit, rate: rate.rate, amount: rate.rate * quantity };
+  });
+  latestBudgetTotal = latestBudgetItems.reduce((sum, item) => sum + item.amount, 0);
+  budgetTotal.textContent = "KSh " + money(latestBudgetTotal);
+  budgetSummary.textContent = latestBudgetItems.length
+    ? latestBudgetItems.length + " service" + (latestBudgetItems.length === 1 ? "" : "s") + " selected"
+    : "Select one or more services to calculate your estimate.";
+  budgetBreakdown.replaceChildren();
+  latestBudgetItems.forEach(item => {
+    const row = document.createElement("div");
+    row.className = "budget-breakdown-row";
+    const label = document.createElement("span");
+    label.textContent = item.name + " · " + money(item.quantity) + " " + item.unit + (item.quantity === 1 ? "" : "s");
+    const amount = document.createElement("strong");
+    amount.textContent = "KSh " + money(item.amount);
+    row.append(label, amount);
+    budgetBreakdown.append(row);
+  });
+  budgetUseButton.disabled = !latestBudgetItems.length;
+}
+budgetChecks.forEach(check => {
+  check.addEventListener("change", updateBudgetEstimate);
+  const name = check.dataset.budgetService;
+  document.querySelector('[data-budget-quantity="' + name + '"]')?.addEventListener("input", updateBudgetEstimate);
+});
+budgetUseButton?.addEventListener("click", () => {
+  if (!latestBudgetItems.length) return;
+  const enquiryForm = document.querySelector("#enquiry-form");
+  const serviceSelect = enquiryForm?.elements.service;
+  if (serviceSelect) serviceSelect.value = latestBudgetItems.length === 1
+    ? (latestBudgetItems[0].name === "Catering Services" || latestBudgetItems[0].name === "Cafeteria Services" ? "Catering & Cafeteria" : latestBudgetItems[0].name)
+    : "Multiple services";
+  const catering = latestBudgetItems.find(item => item.name === "Catering Services");
+  const cafeteria = latestBudgetItems.find(item => item.name === "Cafeteria Services");
+  if (catering && enquiryForm?.elements.guest_count) enquiryForm.elements.guest_count.value = catering.quantity;
+  const details = latestBudgetItems.map(item => item.name + ": " + item.quantity + " " + item.unit + " × KSh " + money(item.rate) + " = KSh " + money(item.amount)).join("\n");
+  const messageField = enquiryForm?.elements.message;
+  if (messageField) messageField.value = "Please prepare a formal quotation based on this estimated budget:\n" + details + "\nEstimated starting total: KSh " + money(latestBudgetTotal) + (cafeteria ? "\nCafeteria meals: " + cafeteria.quantity : "");
+  enquiryForm?.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (messageField) messageField.focus({ preventScroll: true });
+});
+updateBudgetEstimate();
+
 const form = document.querySelector("#enquiry-form");
 const status = document.querySelector("#form-status");
 
