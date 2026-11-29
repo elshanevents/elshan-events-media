@@ -14,3 +14,12 @@ button.danger{background:#fff0ef;color:#c62828}
 button.danger:hover{background:#ffe0de}
 textarea{display:block;width:100%;padding:12px;border:1px solid #dce2ea;margin-top:6px;border-radius:4px;font:14px Arial;resize:vertical}
 @media(max-width:650px){.team-admin-row{align-items:flex-start;flex-direction:column}.team-admin-actions{width:100%}}
+
+
+.date-block-list{display:grid;gap:10px;margin-top:18px}
+.date-block-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 16px;border:1px solid #e5eaf1;border-radius:9px;background:#fff}
+.date-block-row>div{display:grid;gap:5px}
+.date-block-row strong{font-size:13px}
+.date-block-row small{font-size:11px;color:#6b7280}
+.date-block-row button{white-space:nowrap}
+@media(max-width:560px){.date-block-row{align-items:flex-start;flex-direction:column}.date-block-row button{width:100%}}
