@@ -410,3 +410,19 @@ document.querySelector("#quote-enquiry")?.addEventListener("click", () => {
   enquiry.scrollIntoView({ behavior: "smooth", block: "start" });
   enquiry.elements.message.focus({ preventScroll: true });
 });
+
+
+// Event inspiration board: selecting an idea carries it into the existing enquiry form.
+document.querySelectorAll(".inspiration-choose").forEach(button => {
+  button.addEventListener("click", () => {
+    const enquiry = document.querySelector("#enquiry-form");
+    const message = enquiry?.querySelector('[name="message"]');
+    const idea = button.dataset.inspiration || "";
+    if (!enquiry || !message) return;
+    const prefix = "Event inspiration: " + idea;
+    const existing = message.value.trim();
+    if (!existing.includes(prefix)) message.value = existing ? prefix + "\\n" + existing : prefix;
+    enquiry.scrollIntoView({ behavior: "smooth", block: "start" });
+    message.focus({ preventScroll: true });
+  });
+});
