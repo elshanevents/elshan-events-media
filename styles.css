@@ -491,3 +491,6 @@ body{background:#fff;color:var(--ink);-webkit-font-smoothing:antialiased}
 @media(max-width:800px){.reviews-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.review-form-panel{grid-template-columns:1fr;gap:15px}}
 @media(max-width:560px){.reviews-grid,.customer-review-form{grid-template-columns:1fr}.customer-review-form .review-wide,.customer-review-form button,.customer-review-form .review-form-status{grid-column:auto}.reviews-summary{border-radius:10px;line-height:1.5}}
 
+
+/* Customer referral field */
+.referral-field-note{display:block;margin-top:7px;color:#66758a;font-size:11px;line-height:1.6}
