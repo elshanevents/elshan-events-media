@@ -198,6 +198,19 @@ function renderEnquiries(){
    else{item.status=select.value;renderDashboardAnalytics(allEnquiries);renderAdvancedReports(allEnquiries);renderEnquiries()}
    select.disabled=false;
   });
+  const staffTools=document.createElement("div");staffTools.className="enquiry-staff-tools";
+  const priorityWrap=document.createElement("label");priorityWrap.className="enquiry-priority-label";priorityWrap.textContent="Priority";
+  const priority=document.createElement("select");priority.setAttribute("aria-label","Set booking priority");
+  [["low","Low"],["normal","Normal"],["high","High"],["urgent","Urgent"]].forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;option.selected=(item.priority||"normal")===value;priority.append(option)});
+  priority.addEventListener("change",async()=>{const previous=item.priority||"normal";priority.disabled=true;const {error}=await supabase.from("enquiries").update({priority:priority.value}).eq("id",item.id);if(error){alert(error.message);priority.value=previous}else{item.priority=priority.value;priorityWrap.dataset.priority=priority.value}priority.disabled=false});
+  priorityWrap.dataset.priority=item.priority||"normal";priorityWrap.append(priority);
+  const noteLabel=document.createElement("label");noteLabel.className="enquiry-note-label";noteLabel.textContent="Private staff notes (visible to admins only)";
+  const note=document.createElement("textarea");note.rows=2;note.maxLength=3000;note.placeholder="Record follow-up details, client preferences or internal reminders…";note.value=item.internal_notes||"";
+  const noteFooter=document.createElement("div");noteFooter.className="enquiry-note-footer";
+  const noteHint=document.createElement("small");noteHint.textContent="Keep sensitive payment details and passwords out of notes.";
+  const saveNote=document.createElement("button");saveNote.type="button";saveNote.className="contact-action";saveNote.textContent="Save private note";
+  saveNote.addEventListener("click",async()=>{saveNote.disabled=true;saveNote.textContent="Saving…";const {error}=await supabase.from("enquiries").update({internal_notes:note.value.trim()||null}).eq("id",item.id);if(error){alert(error.message);saveNote.textContent="Retry saving"}else{item.internal_notes=note.value.trim()||null;saveNote.textContent="Note saved"}saveNote.disabled=false});
+  noteFooter.append(noteHint,saveNote);noteLabel.append(note);staffTools.append(priorityWrap,noteLabel,noteFooter);
   const actions=document.createElement("div");actions.className="enquiry-contact-actions";
   const digits=String(item.phone||"").replace(/\D/g,"");
   const customerPhone=digits.startsWith("0")?"254"+digits.slice(1):digits.startsWith("254")?digits:digits;

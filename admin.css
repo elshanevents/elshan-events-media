@@ -96,3 +96,13 @@ textarea{display:block;width:100%;padding:12px;border:1px solid #dce2ea;margin-t
 .contact-action:hover{background:#eaf2fc;color:#075fc0}
 .copy-action{font-size:11px}
 @media(max-width:520px){.enquiry-contact-actions{display:grid;grid-template-columns:1fr}.contact-action{width:100%}}
+
+/* Stage 5: admin-only booking priority and private notes */
+.enquiry-staff-tools{display:grid;gap:9px;margin-top:13px;padding:12px;background:#fafbfd;border:1px solid var(--line);border-radius:7px}
+.enquiry-priority-label,.enquiry-note-label{display:grid;gap:6px;font-size:11px;font-weight:700;color:var(--muted)}
+.enquiry-priority-label select{max-width:180px;padding:8px;border:1px solid #dce2ea;border-radius:5px;background:#fff;color:#253247}
+.enquiry-priority-label[data-priority="urgent"] select{border-color:#dc6262;color:#a51e1e;font-weight:800}
+.enquiry-priority-label[data-priority="high"] select{border-color:#e5a13b;color:#925500;font-weight:700}
+.enquiry-note-label textarea{width:100%;box-sizing:border-box;resize:vertical;padding:10px;border:1px solid #dce2ea;border-radius:5px;font:13px Arial;line-height:1.5;color:#253247}
+.enquiry-note-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.enquiry-note-footer small{font-size:10px;color:var(--muted)}
