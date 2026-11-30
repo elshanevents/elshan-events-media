@@ -52,3 +52,15 @@ textarea{display:block;width:100%;padding:12px;border:1px solid #dce2ea;margin-t
 .analytics-footnote{font-size:11px;color:var(--muted);margin:12px 2px}
 @media(max-width:760px){.analytics-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.analytics-grid{grid-template-columns:1fr}}
 @media(max-width:480px){.analytics-heading{align-items:flex-start;flex-direction:column}.analytics-heading button{width:100%}.analytics-stats article{padding:14px}.analytics-stats strong{font-size:25px}}
+
+/* Advanced booking management filters and export */
+.booking-toolbar-actions{display:flex;gap:8px;flex-wrap:wrap}
+.booking-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0 8px}
+.booking-filters label{margin:0;font-size:11px}
+.booking-filters input,.booking-filters select{display:block;width:100%;margin-top:6px;padding:11px;border:1px solid #dce2ea;border-radius:5px;background:#fff;font:13px Arial;color:var(--ink)}
+.booking-results-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.text-button{background:transparent;color:var(--blue);padding:6px 0}
+.text-button:hover{background:transparent;text-decoration:underline;color:#075fc0}
+.enquiry-meta select{background:#f7f9fc;color:var(--ink);max-width:160px}
+@media(max-width:800px){.booking-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.booking-filters{grid-template-columns:1fr}.booking-toolbar-actions{width:100%}.booking-toolbar-actions button{flex:1}.panel-head{align-items:flex-start;flex-direction:column}.booking-results-bar{align-items:flex-start}}

@@ -39,6 +39,21 @@ $("#recovery-form").addEventListener("submit",async e=>{
 $("#login-form").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.currentTarget);message("#login-status","Signing in…");const {data,error}=await supabase.auth.signInWithPassword({email:f.get("email"),password:f.get("password")});if(error){message("#login-status",error.message);return}await showDashboard(data.session)});
 $("#signout").addEventListener("click",async()=>{await supabase.auth.signOut();location.reload()});
 $("#refresh").addEventListener("click",loadEnquiries);
+["#enquiry-search","#enquiry-status-filter","#enquiry-service-filter","#enquiry-date-filter"].forEach(selector=>$(selector)?.addEventListener("input",renderEnquiries));
+$("#clear-enquiry-filters")?.addEventListener("click",()=>{
+ $("#enquiry-search").value="";$("#enquiry-status-filter").value="all";$("#enquiry-service-filter").value="all";$("#enquiry-date-filter").value="all";renderEnquiries();
+});
+$("#export-enquiries")?.addEventListener("click",()=>{
+ const rows=getFilteredEnquiries();
+ if(!rows.length){alert("There are no enquiries to export for the current filters.");return}
+ const columns=["name","email","phone","service","event_date","event_location","guest_count","status","created_at","tracking_code","message"];
+ const csvCell=value=>'"'+String(value??"").replace(/"/g,'""')+'"';
+ const csv=[columns.join(","),...rows.map(row=>columns.map(key=>csvCell(row[key])).join(","))].join("\r\n");
+ const blob=new Blob(["\\uFEFF",csv],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob),link=document.createElement("a");
+ link.href=url;link.download="elshan-enquiries-"+new Date().toISOString().slice(0,10)+".csv";
+ document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);
+});
 $("#analytics-refresh")?.addEventListener("click",loadEnquiries);
 function renderDashboardAnalytics(rows){
  const statuses=["new","contacted","quoted","confirmed","completed","cancelled"];
@@ -84,25 +99,64 @@ function renderDashboardAnalytics(rows){
   top.append(title,value);item.append(top,track);services.append(item);
  });
 }
-async function loadEnquiries(){
- const box=$("#enquiries");box.textContent="Loading…";
- const {data,error}=await supabase.from("enquiries").select("*").order("created_at",{ascending:false});
- if(error){box.textContent=error.message;return}
- renderDashboardAnalytics(data);
- if(!data.length){box.textContent="No enquiries received yet.";return}
+let allEnquiries=[];
+function getFilteredEnquiries(){
+ const search=$("#enquiry-search").value.trim().toLowerCase();
+ const status=$("#enquiry-status-filter").value;
+ const service=$("#enquiry-service-filter").value;
+ const dateScope=$("#enquiry-date-filter").value;
+ const today=new Date();today.setHours(0,0,0,0);
+ return allEnquiries.filter(item=>{
+  if(status!=="all"&&item.status!==status)return false;
+  if(service!=="all"&&item.service!==service)return false;
+  if(search){
+   const haystack=[item.name,item.email,item.phone,item.service,item.event_location,item.message,item.tracking_code].filter(Boolean).join(" ").toLowerCase();
+   if(!haystack.includes(search))return false;
+  }
+  if(dateScope==="undated"&&item.event_date)return false;
+  if(dateScope==="upcoming"&&(!item.event_date||new Date(item.event_date+"T00:00:00")<today))return false;
+  if(dateScope==="past"&&(!item.event_date||new Date(item.event_date+"T00:00:00")>=today))return false;
+  return true;
+ });
+}
+function renderEnquiries(){
+ const box=$("#enquiries"),data=getFilteredEnquiries();
+ $("#enquiry-results-count").textContent="Showing "+data.length+" of "+allEnquiries.length+" enquiries";
  box.replaceChildren();
+ if(!allEnquiries.length){box.textContent="No enquiries received yet.";return}
+ if(!data.length){box.textContent="No enquiries match these filters.";return}
  data.forEach(item=>{
   const article=document.createElement("article");article.className="enquiry";
-  const title=document.createElement("h3");title.textContent=item.name+" · "+item.service;
+  const title=document.createElement("h3");title.textContent=(item.name||"Customer")+" · "+(item.service||"Service not specified");
   const details=document.createElement("p");details.textContent=[item.email,item.phone,item.event_date?"Event date: "+item.event_date:null,item.event_location?"Location: "+item.event_location:null,item.guest_count?"Guests: "+item.guest_count:null,item.tracking_code?"Tracking code: "+item.tracking_code:null,item.message].filter(Boolean).join(" · ");
   const meta=document.createElement("div");meta.className="enquiry-meta";
-  const date=document.createElement("small");date.textContent=new Date(item.created_at).toLocaleString();
-  const select=document.createElement("select");
-  ["new","contacted","quoted","confirmed","completed","cancelled"].forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;o.selected=item.status===v;select.append(o)});
-  select.addEventListener("change",async()=>{const {error}=await supabase.from("enquiries").update({status:select.value}).eq("id",item.id);if(error){alert(error.message);select.value=item.status}else{item.status=select.value;$("#new-count").textContent=data.filter(x=>x.status==="new").length}});
+  const date=document.createElement("small");date.textContent="Received: "+new Date(item.created_at).toLocaleString();
+  const select=document.createElement("select");select.setAttribute("aria-label","Update booking status for "+(item.name||"customer"));
+  ["new","contacted","quoted","confirmed","completed","cancelled"].forEach(value=>{const option=document.createElement("option");option.value=value;option.textContent=value.charAt(0).toUpperCase()+value.slice(1);option.selected=item.status===value;select.append(option)});
+  select.addEventListener("change",async()=>{
+   const previous=item.status;select.disabled=true;
+   const {error}=await supabase.from("enquiries").update({status:select.value}).eq("id",item.id);
+   if(error){alert(error.message);select.value=previous}
+   else{item.status=select.value;renderDashboardAnalytics(allEnquiries);renderEnquiries()}
+   select.disabled=false;
+  });
   meta.append(date,select);article.append(title,details,meta);box.append(article);
  });
 }
+async function loadEnquiries(){
+ const box=$("#enquiries");box.textContent="Loading enquiries…";
+ const {data,error}=await supabase.from("enquiries").select("*").order("created_at",{ascending:false});
+ if(error){box.textContent=error.message;$("#enquiry-results-count").textContent="Could not load enquiries.";return}
+ allEnquiries=data||[];
+ renderDashboardAnalytics(allEnquiries);
+ const services=[...new Set(allEnquiries.map(item=>item.service).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ const serviceSelect=$("#enquiry-service-filter"),selected=serviceSelect.value;
+ serviceSelect.replaceChildren();
+ [["all","All services"],...services.map(value=>[value,value])].forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;serviceSelect.append(option)});
+ serviceSelect.value=services.includes(selected)?selected:"all";
+ renderEnquiries();
+}
+
 async function loadGallery(){
  const {data,error}=await supabase.from("gallery_items").select("*").order("created_at",{ascending:false}).limit(30);
  const box=$("#gallery-list");box.replaceChildren();if(error){box.textContent=error.message;return}
