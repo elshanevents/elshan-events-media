@@ -94,7 +94,57 @@ async function loadTeam() {
     grid.append(card);
   });
 }
+
 loadTeam();
+
+// Load published portfolio uploads from Supabase into the public gallery.
+// The existing sample photos remain visible if no published uploads are available.
+async function loadGallery() {
+  const grid = document.querySelector(".gallery-grid");
+  if (!grid) return;
+  const { data, error } = await supabase
+    .from("gallery_items")
+    .select("id, title, description, media_url, media_type, category, display_order, created_at")
+    .eq("is_published", true)
+    .order("display_order", { ascending: true })
+    .order("created_at", { ascending: false })
+    .limit(24);
+  if (error) {
+    console.error("Gallery uploads could not be loaded:", error);
+    return;
+  }
+  if (!data || data.length === 0) return;
+
+  const fragment = document.createDocumentFragment();
+  data.forEach((item) => {
+    if (!item.media_url) return;
+    const figure = document.createElement("figure");
+    figure.className = "gallery-tile";
+    if (item.media_type === "video") {
+      const video = document.createElement("video");
+      video.src = item.media_url;
+      video.controls = true;
+      video.preload = "metadata";
+      video.playsInline = true;
+      video.setAttribute("aria-label", item.title || "Elshan Events portfolio video");
+      figure.append(video);
+    } else {
+      const image = document.createElement("img");
+      image.src = item.media_url;
+      image.alt = item.description || item.title || "Elshan Events portfolio photo";
+      image.loading = "lazy";
+      image.onerror = () => { figure.hidden = true; };
+      figure.append(image);
+    }
+    const caption = document.createElement("figcaption");
+    caption.textContent = item.title || item.category || "Elshan Events";
+    figure.append(caption);
+    fragment.append(figure);
+  });
+  if (fragment.childElementCount) grid.replaceChildren(fragment);
+}
+loadGallery();
+
 
 // Event budget calculator uses the published indicative starting prices.
 const budgetRates = {
