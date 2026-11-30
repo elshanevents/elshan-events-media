@@ -497,3 +497,6 @@ body{background:#fff;color:var(--ink);-webkit-font-smoothing:antialiased}
 
 /* Consistent, crisp line icons for the main services */
 .service-icon svg{display:block;width:25px;height:25px;stroke:currentColor;fill:none;}
+
+/* Professional line icons for package and starting-price cards */
+.pricing-icon svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
