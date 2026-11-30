@@ -556,3 +556,35 @@ body{background:#fff;color:var(--ink);-webkit-font-smoothing:antialiased}
 @media(max-width:760px){.gallery-grid{gap:12px}.gallery-tile{flex-basis:calc((100% - 12px)/2);height:170px}.portfolio-filters{gap:8px}.portfolio-filter{padding:9px 12px;font-size:11px}}
 @media(max-width:480px){.gallery-tile{flex-basis:88%;height:185px}.portfolio-slider-controls{margin-top:0}}
 @media(prefers-reduced-motion:reduce){.gallery-tile img,.portfolio-filter{transition:none;animation:none!important;transform:none!important}}
+
+
+/* Compact single-photo portfolio slideshow */
+.gallery-grid{
+  display:block;
+  position:relative;
+  overflow:hidden;
+  width:100%;
+  padding:0;
+  scroll-snap-type:none;
+  border-radius:16px;
+}
+.gallery-tile{
+  display:block;
+  width:100%;
+  height:clamp(210px,34vw,360px);
+  margin:0;
+  animation:portfolioSlideIn .65s cubic-bezier(.2,.75,.25,1) both;
+}
+.gallery-tile[hidden]{display:none!important}
+.gallery-tile.is-active img{animation:portfolioZoom 6s ease-in-out infinite alternate}
+@keyframes portfolioSlideIn{
+  from{opacity:0;transform:translateX(calc(var(--slide-direction,1)*34px))}
+  to{opacity:1;transform:translateX(0)}
+}
+.portfolio-slider-controls{justify-content:center;margin:14px 0 0}
+.portfolio-slider-controls span{min-width:90px;text-align:center;font-variant-numeric:tabular-nums}
+@media(max-width:760px){.gallery-tile{height:230px}}
+@media(max-width:480px){.gallery-tile{height:205px}}
+@media(prefers-reduced-motion:reduce){
+  .gallery-tile,.gallery-tile.is-active img{animation:none!important;transform:none!important}
+}
