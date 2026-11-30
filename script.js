@@ -399,7 +399,7 @@ form?.addEventListener("submit", async (event) => {
     if (error) throw error;
 
     form.reset();
-    status.textContent = "Thank you! Your enquiry has been received. Your tracking code is " + trackingCode + ". Your personal referral code is " + customerReferralCode + ". Share this code with friends. If they book using it and complete their booking, you earn KSh 500 credit. Save your tracking code and use it with the same phone number in Track Booking to check updates.";
+    status.textContent = "Thank you! Your enquiry has been received. Your tracking code is " + trackingCode + ". Your personal referral code is " + customerReferralCode + ". Share this code with friends. If they book using it, they receive KSh 500 off their booking. Once their booking is completed, you earn KSh 500 credit. Save your tracking code and use it with the same phone number in Track Booking to check updates.";
   } catch (error) {
     console.error("Enquiry submission failed:", error);
     status.textContent = error.message && /referral/i.test(error.message) ? error.message : "We couldn't send your enquiry just now. Please try again or contact us directly.";
