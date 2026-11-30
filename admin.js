@@ -519,10 +519,11 @@ async function loadReferralRewardsAdmin(){
   const actions=document.createElement("div");actions.className="referral-reward-actions";
   const credit=document.createElement("div");credit.className="referral-reward-item";
   const creditLabel=document.createElement("span");creditLabel.textContent="KSh 500 customer credit";
-  const creditStatus=document.createElement("small");creditStatus.textContent=reward.referrer_reward_status==="issued"?"ISSUED":"PENDING";
+  const creditStatus=document.createElement("small");creditStatus.textContent=reward.referrer_reward_status==="issued"?"ISSUED":reward.referrer_reward_status==="locked"?"LOCKED UNTIL BOOKING COMPLETES":"PENDING";
   const creditButton=document.createElement("button");creditButton.type="button";creditButton.className=reward.referrer_reward_status==="issued"?"secondary":"";
-  creditButton.textContent=reward.referrer_reward_status==="issued"?"Mark credit pending":"Mark credit issued";
-  creditButton.addEventListener("click",()=>updateReferralReward(reward.id,{referrer_reward_status:reward.referrer_reward_status==="issued"?"pending":"issued"},creditButton));
+  creditButton.disabled=reward.referrer_reward_status==="locked";
+  creditButton.textContent=reward.referrer_reward_status==="locked"?"Unlocks after completion":reward.referrer_reward_status==="issued"?"Mark credit pending":"Mark credit issued";
+  if(reward.referrer_reward_status!=="locked")creditButton.addEventListener("click",()=>updateReferralReward(reward.id,{referrer_reward_status:reward.referrer_reward_status==="issued"?"pending":"issued"},creditButton));
   credit.append(creditLabel,creditStatus,creditButton);
   const discount=document.createElement("div");discount.className="referral-reward-item";
   const discountLabel=document.createElement("span");discountLabel.textContent="KSh 500 new-customer discount";
