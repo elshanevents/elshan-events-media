@@ -588,3 +588,25 @@ body{background:#fff;color:var(--ink);-webkit-font-smoothing:antialiased}
 @media(prefers-reduced-motion:reduce){
   .gallery-tile,.gallery-tile.is-active img{animation:none!important;transform:none!important}
 }
+
+
+/* Preserve original photo proportions on desktop and laptop screens */
+.hero-visual>img{
+  object-fit:contain;
+  background:#f3f7fc;
+}
+.gallery-tile{
+  height:auto;
+  min-height:0;
+  background:#f3f7fc;
+}
+.gallery-tile img,
+.gallery-tile.is-active img{
+  display:block;
+  width:100%;
+  height:auto;
+  max-height:520px;
+  object-fit:contain;
+  animation:none!important;
+  transform:none!important;
+}
