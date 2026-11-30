@@ -289,17 +289,9 @@ async function loadEnquiries(){
 }
 
 async function loadGallery(){
- const {data,error}=await supabase.from("gallery_items").select("*").order("created_at",{ascending:false}).limit(50);
- const box=$("#gallery-list");box.replaceChildren();if(error){box.textContent=error.message;return}
- data.forEach(item=>{
-  const card=document.createElement("article");card.className="admin-gallery-item";
-  const media=document.createElement(item.media_type==="video"?"video":"img");media.src=item.media_url;if(item.media_type==="video"){media.controls=true;media.preload="metadata"}else{media.alt=item.title||"Portfolio image"}
-  const details=document.createElement("div");const title=document.createElement("strong");title.textContent=item.title||"Untitled media";
-  const category=document.createElement("small");category.textContent=item.category||"Uncategorised";
-  const status=document.createElement("small");status.textContent=item.is_published===false?" · Hidden from website":" · Published";
-  details.append(title,document.createElement("br"),category,status);card.append(media,details);box.append(card);
- });
+ // Uploaded media stays in the public gallery and database; admin preview list is intentionally hidden.
 }
+
 $("#upload-form").addEventListener("submit",async e=>{
  e.preventDefault();
  const form=e.currentTarget, f=new FormData(form), files=Array.from(f.getAll("media")).filter(file=>file instanceof File && file.size>0);
