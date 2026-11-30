@@ -172,3 +172,24 @@ body:has(.login:not([hidden])) footer{color:rgba(225,236,249,.65);margin:20px 0 
  body:has(.login:not([hidden])) .login h1{font-size:28px}
 }
 @media(prefers-reduced-motion:reduce){body:has(.login:not([hidden])) .login input,body:has(.login:not([hidden])) .login form>button{transition:none}}
+
+/* Customer review moderation */
+.review-admin-filters{display:flex;align-items:end;gap:18px;flex-wrap:wrap;margin:18px 0}
+.review-admin-filters label{display:grid;gap:6px;font-size:11px;font-weight:700}
+.review-admin-filters select{min-width:190px;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.review-admin-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.review-admin-card{padding:18px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.review-admin-head{display:flex;justify-content:space-between;align-items:start;gap:12px}
+.review-admin-head>div{display:grid;gap:4px;min-width:0}
+.review-admin-head strong{font-size:14px}
+.review-admin-head small{color:var(--muted);font-size:10px}
+.review-admin-status{flex:0 0 auto;padding:5px 8px;border-radius:999px;background:#fff4e8;color:#a45413;font-size:9px;font-weight:800;letter-spacing:.6px}
+.review-status-approved{background:#e8f7ed;color:#187342}
+.review-status-rejected{background:#fff0ef;color:#b52d2d}
+.review-admin-stars{margin-top:13px;color:#e99a20;letter-spacing:2px}
+.review-admin-card>p{color:#4f5e70;font-size:12px;line-height:1.8;overflow-wrap:anywhere}
+.review-admin-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.review-admin-actions button{padding:9px 13px;border:0;border-radius:7px;background:#0878ed;color:#fff;font-size:10px;font-weight:800;cursor:pointer}
+.review-admin-actions button.secondary{border:1px solid var(--line);background:#f5f7fa;color:#344256}
+@media(max-width:700px){.review-admin-list{grid-template-columns:1fr}}
+
