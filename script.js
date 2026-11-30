@@ -367,12 +367,17 @@ form?.addEventListener("submit", async (event) => {
   status.textContent = "Sending your enquiry securely...";
 
   const guestCountValue = String(values.get("guest_count") || "").trim();
+  const phone = String(values.get("phone") || "").trim();
+  const referralCode = String(values.get("referred_by_code") || "").trim().toUpperCase();
   const trackingCode = Array.from(crypto.getRandomValues(new Uint8Array(10)), byte => byte.toString(16).padStart(2, "0")).join("").toUpperCase();
+  const customerReferralCode = Array.from(crypto.getRandomValues(new Uint8Array(4)), byte => "0123456789ABCDEF"[byte % 16]).join("");
   const enquiry = {
     tracking_code: trackingCode,
+    referral_code: customerReferralCode,
+    referred_by_code: referralCode || null,
     name: String(values.get("name") || "").trim(),
     email: String(values.get("email") || "").trim(),
-    phone: String(values.get("phone") || "").trim(),
+    phone,
     service: String(values.get("service") || "").trim(),
     event_date: String(values.get("event_date") || "").trim() || null,
     event_location: String(values.get("event_location") || "").trim() || null,
@@ -381,11 +386,20 @@ form?.addEventListener("submit", async (event) => {
   };
 
   try {
+    if (referralCode) {
+      if (!/^[A-F0-9]{8}$/.test(referralCode)) throw new Error("Referral codes must contain exactly 8 letters or numbers.");
+      const { data: validReferral, error: referralError } = await supabase.rpc("validate_referral_code", {
+        p_code: referralCode,
+        p_phone: phone
+      });
+      if (referralError) throw referralError;
+      if (!validReferral) throw new Error("That referral code is invalid or belongs to the same phone number. Please check it and try again.");
+    }
     const { error } = await supabase.from("enquiries").insert(enquiry);
     if (error) throw error;
 
     form.reset();
-    status.textContent = "Thank you! Your enquiry has been received. Your tracking code is " + trackingCode + ". Save this code and use it with the same phone number in Track Booking to check updates.";
+    status.textContent = "Thank you! Your enquiry has been received. Your tracking code is " + trackingCode + ". Your personal referral code is " + customerReferralCode + ". Share this code with friends. If they book using it and complete their booking, you earn KSh 500 credit. Save your tracking code and use it with the same phone number in Track Booking to check updates.";
   } catch (error) {
     console.error("Enquiry submission failed:", error);
     status.textContent = "We couldn't send your enquiry just now. Please try again or contact us directly.";
