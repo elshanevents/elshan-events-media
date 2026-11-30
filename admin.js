@@ -39,11 +39,56 @@ $("#recovery-form").addEventListener("submit",async e=>{
 $("#login-form").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.currentTarget);message("#login-status","Signing in…");const {data,error}=await supabase.auth.signInWithPassword({email:f.get("email"),password:f.get("password")});if(error){message("#login-status",error.message);return}await showDashboard(data.session)});
 $("#signout").addEventListener("click",async()=>{await supabase.auth.signOut();location.reload()});
 $("#refresh").addEventListener("click",loadEnquiries);
+$("#analytics-refresh")?.addEventListener("click",loadEnquiries);
+function renderDashboardAnalytics(rows){
+ const statuses=["new","contacted","quoted","confirmed","completed","cancelled"];
+ const count=status=>rows.filter(row=>row.status===status).length;
+ $("#total-count").textContent=rows.length;
+ $("#new-count").textContent=count("new");
+ $("#contacted-count").textContent=count("contacted");
+ $("#quoted-count").textContent=count("quoted");
+ $("#confirmed-count").textContent=count("confirmed");
+ $("#completed-count").textContent=count("completed");
+
+ const monthly=$("#monthly-analytics");monthly.replaceChildren();
+ const now=new Date(),months=[];
+ for(let offset=5;offset>=0;offset--){
+  const date=new Date(now.getFullYear(),now.getMonth()-offset,1);
+  const key=date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0");
+  months.push({key,label:date.toLocaleDateString(undefined,{month:"short"}),total:rows.filter(row=>String(row.created_at||"").slice(0,7)===key).length});
+ }
+ const max=Math.max(1,...months.map(item=>item.total));
+ months.forEach(item=>{
+  const column=document.createElement("div");column.className="month-column";
+  const number=document.createElement("strong");number.textContent=item.total;
+  const track=document.createElement("div");track.className="month-track";
+  const bar=document.createElement("span");bar.style.height=(item.total?Math.max(8,item.total/max*100):3)+"%";bar.setAttribute("aria-label",item.total+" enquiries");track.append(bar);
+  const label=document.createElement("small");label.textContent=item.label;
+  column.append(number,track,label);monthly.append(column);
+ });
+ if(!rows.length){const note=document.createElement("p");note.className="status";note.textContent="Monthly activity will appear when enquiries arrive.";monthly.append(note)}
+
+ const services=$("#service-analytics");services.replaceChildren();
+ const totals=new Map();
+ rows.forEach(row=>{const name=String(row.service||"Other").trim()||"Other";totals.set(name,(totals.get(name)||0)+1)});
+ const sorted=[...totals.entries()].sort((a,b)=>b[1]-a[1]).slice(0,6);
+ if(!sorted.length){const note=document.createElement("p");note.className="status";note.textContent="Service statistics will appear when enquiries arrive.";services.append(note);return}
+ const maxService=Math.max(1,...sorted.map(item=>item[1]));
+ sorted.forEach(([name,total])=>{
+  const item=document.createElement("div");item.className="service-row";
+  const top=document.createElement("div");top.className="service-row-top";
+  const title=document.createElement("strong");title.textContent=name;
+  const value=document.createElement("span");value.textContent=total;
+  const track=document.createElement("div");track.className="service-track";
+  const bar=document.createElement("span");bar.style.width=(total/maxService*100)+"%";track.append(bar);
+  top.append(title,value);item.append(top,track);services.append(item);
+ });
+}
 async function loadEnquiries(){
  const box=$("#enquiries");box.textContent="Loading…";
  const {data,error}=await supabase.from("enquiries").select("*").order("created_at",{ascending:false});
  if(error){box.textContent=error.message;return}
- $("#total-count").textContent=data.length;$("#new-count").textContent=data.filter(x=>x.status==="new").length;
+ renderDashboardAnalytics(data);
  if(!data.length){box.textContent="No enquiries received yet.";return}
  box.replaceChildren();
  data.forEach(item=>{
