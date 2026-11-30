@@ -75,7 +75,7 @@ async function loadTeam() {
     links.className = "team-social-links";
     socials.forEach(([field, label, short]) => {
       const raw = String(member[field] || "").trim();
-      if (!/^https?:\\/\\//i.test(raw)) return;
+      if (!raw.startsWith("https://") && !raw.startsWith("http://")) return;
       try {
         const url = new URL(raw);
         if (url.protocol !== "https:" && url.protocol !== "http:") return;
