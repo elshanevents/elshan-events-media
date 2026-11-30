@@ -40,6 +40,12 @@ async function loadTeam() {
     grid.innerHTML = '<p class="team-loading">Our team profiles will be available soon.</p>';
     return;
   }
+  // Always place the Managing Director first, regardless of display_order.
+  data.sort((a, b) => {
+    const isDirector = (member) => /^managing\\s+director$/i.test(String(member.position || "").trim());
+    const priority = Number(isDirector(b)) - Number(isDirector(a));
+    return priority || (Number(a.display_order) - Number(b.display_order));
+  });
   data.forEach((member) => {
     const card = document.createElement("article");
     card.className = "team-card";

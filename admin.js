@@ -198,13 +198,19 @@ async function loadTeam(){
  box.textContent="Loading team profiles…";
  const {data,error}=await supabase.from("team_members").select("*").order("display_order",{ascending:true});
  if(error){box.textContent=error.message;return}
+ // Keep the Managing Director at the top of the admin list as well.
+ data.sort((a,b)=>{
+  const isDirector=member=>/^managing\\s+director$/i.test(String(member.position||"").trim());
+  const priority=Number(isDirector(b))-Number(isDirector(a));
+  return priority||(Number(a.display_order)-Number(b.display_order));
+ });
  box.replaceChildren();
  if(!data.length){box.textContent="No team profiles yet.";return}
  data.forEach(member=>{
   const row=document.createElement("article");row.className="team-admin-row";
   const details=document.createElement("div");
   const title=document.createElement("strong");title.textContent=member.position;
-  const subtitle=document.createElement("small");subtitle.textContent=[member.full_name||"Name not added",member.is_published?"Published":"Hidden"].join(" · ");
+  const subtitle=document.createElement("small");subtitle.textContent=[member.full_name||"Name not added",member.is_published?"Published":"Hidden",/^managing\\s+director$/i.test(String(member.position||"").trim())?"Always displayed first":null].filter(Boolean).join(" · ");
   details.append(title,subtitle);
   const actions=document.createElement("div");actions.className="team-admin-actions";
   const edit=document.createElement("button");edit.type="button";edit.className="secondary";edit.textContent="Edit";
