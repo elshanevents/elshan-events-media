@@ -7,7 +7,7 @@ function message(selector,text){$(selector).textContent=text}
 async function showDashboard(session){
   const {data:isAdmin,error}=await supabase.rpc("is_elshan_admin");
   if(error||!isAdmin){await supabase.auth.signOut();message("#login-status","This account is not authorised for the admin dashboard.");return}
-  loginPanel.hidden=true;recoveryPanel.hidden=true;dashboard.hidden=false;await Promise.all([loadEnquiries(),loadGallery(),loadSettings(),loadTeam(),loadDateBlocks()]);
+  loginPanel.hidden=true;recoveryPanel.hidden=true;dashboard.hidden=false;await Promise.all([loadEnquiries(),loadGallery(),loadSettings(),loadTeam(),loadDateBlocks(),loadActivityLog()]);
 }
 if(recoveryMode){
   loginPanel.hidden=true;recoveryPanel.hidden=false;
@@ -54,7 +54,7 @@ $("#export-enquiries")?.addEventListener("click",()=>{
  link.href=url;link.download="elshan-enquiries-"+new Date().toISOString().slice(0,10)+".csv";
  document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);
 });
-$("#analytics-refresh")?.addEventListener("click",loadEnquiries);
+$("#analytics-refresh")?.addEventListener("click",loadEnquiries);\n$("#activity-log-refresh")?.addEventListener("click",loadActivityLog);\n$("#activity-log-search")?.addEventListener("input",renderActivityLog);\n$("#activity-log-action")?.addEventListener("change",renderActivityLog);
 function renderDashboardAnalytics(rows){
  const statuses=["new","contacted","quoted","confirmed","completed","cancelled"];
  const count=status=>rows.filter(row=>row.status===status).length;
@@ -158,6 +158,43 @@ $("#export-activity-report")?.addEventListener("click",()=>{
  document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);
 });
 
+let activityLogRows=[];
+function renderActivityLog(){
+ const box=$("#admin-activity-log"),search=($("#activity-log-search")?.value||"").trim().toLowerCase(),action=$("#activity-log-action")?.value||"all";
+ if(!box)return;
+ const rows=activityLogRows.filter(row=>{
+  if(action!=="all"&&row.action!==action)return false;
+  const haystack=[row.actor_email,row.customer_name,row.action,row.enquiry_id].filter(Boolean).join(" ").toLowerCase();
+  return !search||haystack.includes(search);
+ });
+ $("#activity-log-count").textContent="Showing "+rows.length+" of "+activityLogRows.length+" recent actions";
+ box.replaceChildren();
+ if(!activityLogRows.length){const empty=document.createElement("p");empty.className="status";empty.textContent="No admin activity has been recorded yet. New booking status, priority and private-note changes will appear here.";box.append(empty);return}
+ if(!rows.length){const empty=document.createElement("p");empty.className="status";empty.textContent="No activity matches these filters.";box.append(empty);return}
+ rows.forEach(row=>{
+  const item=document.createElement("article");item.className="activity-log-item";
+  const heading=document.createElement("div");heading.className="activity-log-heading";
+  const title=document.createElement("strong");
+  const labels={status_changed:"Booking status changed",priority_changed:"Booking priority changed",private_note_updated:"Private staff note updated"};
+  title.textContent=labels[row.action]||"Admin activity";
+  const time=document.createElement("time");time.dateTime=row.created_at;time.textContent=new Date(row.created_at).toLocaleString();
+  heading.append(title,time);
+  const meta=document.createElement("p");meta.className="activity-log-meta";
+  meta.textContent=[row.actor_email||"Authorised admin",row.customer_name||"Customer",row.enquiry_id?"Booking #"+row.enquiry_id:null].filter(Boolean).join(" · ");
+  const detail=document.createElement("p");detail.className="activity-log-detail";
+  const d=row.details||{};
+  detail.textContent=row.action==="status_changed"||row.action==="priority_changed"?(d.from||"—")+" → "+(d.to||"—"):"The note content is intentionally not copied into the activity log.";
+  item.append(heading,meta,detail);box.append(item);
+ });
+}
+async function loadActivityLog(){
+ const box=$("#admin-activity-log");if(!box)return;
+ box.textContent="Loading activity…";
+ const {data,error}=await supabase.from("admin_activity_log").select("*").order("created_at",{ascending:false}).limit(100);
+ if(error){box.textContent="Could not load activity log: "+error.message;$("#activity-log-count").textContent="Activity log unavailable";return}
+ activityLogRows=data||[];renderActivityLog();
+}
+
 function getFilteredEnquiries(){
  const search=$("#enquiry-search").value.trim().toLowerCase();
  const status=$("#enquiry-status-filter").value;
@@ -195,21 +232,21 @@ function renderEnquiries(){
    const previous=item.status;select.disabled=true;
    const {error}=await supabase.from("enquiries").update({status:select.value}).eq("id",item.id);
    if(error){alert(error.message);select.value=previous}
-   else{item.status=select.value;renderDashboardAnalytics(allEnquiries);renderAdvancedReports(allEnquiries);renderEnquiries()}
+   else{item.status=select.value;renderDashboardAnalytics(allEnquiries);renderAdvancedReports(allEnquiries);renderEnquiries();await loadActivityLog()}
    select.disabled=false;
   });
   const staffTools=document.createElement("div");staffTools.className="enquiry-staff-tools";
   const priorityWrap=document.createElement("label");priorityWrap.className="enquiry-priority-label";priorityWrap.textContent="Priority";
   const priority=document.createElement("select");priority.setAttribute("aria-label","Set booking priority");
   [["low","Low"],["normal","Normal"],["high","High"],["urgent","Urgent"]].forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;option.selected=(item.priority||"normal")===value;priority.append(option)});
-  priority.addEventListener("change",async()=>{const previous=item.priority||"normal";priority.disabled=true;const {error}=await supabase.from("enquiries").update({priority:priority.value}).eq("id",item.id);if(error){alert(error.message);priority.value=previous}else{item.priority=priority.value;priorityWrap.dataset.priority=priority.value}priority.disabled=false});
+  priority.addEventListener("change",async()=>{const previous=item.priority||"normal";priority.disabled=true;const {error}=await supabase.from("enquiries").update({priority:priority.value}).eq("id",item.id);if(error){alert(error.message);priority.value=previous}else{item.priority=priority.value;priorityWrap.dataset.priority=priority.value;await loadActivityLog()}priority.disabled=false});
   priorityWrap.dataset.priority=item.priority||"normal";priorityWrap.append(priority);
   const noteLabel=document.createElement("label");noteLabel.className="enquiry-note-label";noteLabel.textContent="Private staff notes (visible to admins only)";
   const note=document.createElement("textarea");note.rows=2;note.maxLength=3000;note.placeholder="Record follow-up details, client preferences or internal reminders…";note.value=item.internal_notes||"";
   const noteFooter=document.createElement("div");noteFooter.className="enquiry-note-footer";
   const noteHint=document.createElement("small");noteHint.textContent="Keep sensitive payment details and passwords out of notes.";
   const saveNote=document.createElement("button");saveNote.type="button";saveNote.className="contact-action";saveNote.textContent="Save private note";
-  saveNote.addEventListener("click",async()=>{saveNote.disabled=true;saveNote.textContent="Saving…";const {error}=await supabase.from("enquiries").update({internal_notes:note.value.trim()||null}).eq("id",item.id);if(error){alert(error.message);saveNote.textContent="Retry saving"}else{item.internal_notes=note.value.trim()||null;saveNote.textContent="Note saved"}saveNote.disabled=false});
+  saveNote.addEventListener("click",async()=>{saveNote.disabled=true;saveNote.textContent="Saving…";const {error}=await supabase.from("enquiries").update({internal_notes:note.value.trim()||null}).eq("id",item.id);if(error){alert(error.message);saveNote.textContent="Retry saving"}else{item.internal_notes=note.value.trim()||null;saveNote.textContent="Note saved";await loadActivityLog()}saveNote.disabled=false});
   noteFooter.append(noteHint,saveNote);noteLabel.append(note);staffTools.append(priorityWrap,noteLabel,noteFooter);
   const actions=document.createElement("div");actions.className="enquiry-contact-actions";
   const digits=String(item.phone||"").replace(/\D/g,"");

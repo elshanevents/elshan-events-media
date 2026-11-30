@@ -106,3 +106,16 @@ textarea{display:block;width:100%;padding:12px;border:1px solid #dce2ea;margin-t
 .enquiry-note-label textarea{width:100%;box-sizing:border-box;resize:vertical;padding:10px;border:1px solid #dce2ea;border-radius:5px;font:13px Arial;line-height:1.5;color:#253247}
 .enquiry-note-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .enquiry-note-footer small{font-size:10px;color:var(--muted)}
+
+/* Stage 6: administrator activity log */
+.activity-log-filters{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;max-width:720px;margin:12px 0}
+.activity-log-filters label{margin:0;font-size:11px}
+.activity-log-filters input,.activity-log-filters select{display:block;width:100%;margin-top:6px;padding:11px;border:1px solid #dce2ea;border-radius:5px;background:#fff;font:13px Arial;color:var(--ink)}
+.admin-activity-log{display:grid;gap:0}
+.activity-log-item{padding:14px 2px;border-top:1px solid var(--line)}
+.activity-log-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.activity-log-heading strong{font-size:13px}
+.activity-log-heading time{font-size:10px;color:var(--muted);white-space:nowrap}
+.activity-log-meta,.activity-log-detail{margin:5px 0 0;font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.activity-log-detail{color:#3d4857;font-weight:700}
+@media(max-width:560px){.activity-log-filters{grid-template-columns:1fr}.activity-log-heading{flex-direction:column;gap:3px}}

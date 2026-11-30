@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Elshan Admin</title><link rel="stylesheet" href="admin.css"><script type="module" src="admin.js?v=20261130-stage5"></script></head>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Elshan Admin</title><link rel="stylesheet" href="admin.css"><script type="module" src="admin.js?v=20261130-stage6"></script></head>
 <body><main class="shell"><header><a href="index.html" class="brand"><img src="logo.svg" alt="Elshan Events and Media" style="width:130px;height:76px;object-fit:contain"><span>ELSHAN <small>EVENTS &amp; MEDIA</small></span></a><span class="private">PRIVATE ADMIN</span></header>
 <section id="login-panel" class="panel login"><p class="eyebrow">ELSHAN EVENTS &amp; MEDIA</p><h1>Admin sign in</h1><p>Sign in with your authorised administrator account.</p><form id="login-form"><label>Email<input name="email" type="email" value="elshanevents@gmail.com" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button>Sign in</button><p><a href="#" id="forgot-password">Forgot password?</a></p><p id="login-status" class="status" role="status"></p></form></section>
 <section id="recovery-panel" class="panel login" hidden><p class="eyebrow">ACCOUNT RECOVERY</p><h1>Reset your password</h1><p>Enter a new password for your administrator account.</p><form id="recovery-form"><label>New password<input name="password" type="password" minlength="12" autocomplete="new-password" required></label><label>Confirm new password<input name="confirm" type="password" minlength="12" autocomplete="new-password" required></label><button>Save new password</button><p id="recovery-status" class="status" role="status"></p></form></section>
@@ -35,6 +35,15 @@
  <p class="analytics-footnote">This report measures enquiry activity, not payments or recognised revenue.</p>
 </section>
 
+<section class="panel activity-log-panel">
+ <div class="report-heading"><div><p class="eyebrow">ADMIN AUDIT TRAIL</p><h2>Admin Activity Log</h2><p class="status">A private record of booking status, priority and staff-note updates. Shows the 100 most recent actions.</p></div><button id="activity-log-refresh" class="secondary" type="button">Refresh log</button></div>
+ <div class="activity-log-filters">
+  <label>Search activity<input id="activity-log-search" type="search" placeholder="Admin, customer or booking ID"></label>
+  <label>Action type<select id="activity-log-action"><option value="all">All actions</option><option value="status_changed">Status changes</option><option value="priority_changed">Priority changes</option><option value="private_note_updated">Private note updates</option></select></label>
+ </div>
+ <p id="activity-log-count" class="status" aria-live="polite">Loading activity…</p>
+ <div id="admin-activity-log" class="admin-activity-log" aria-live="polite"><p class="status">Loading activity…</p></div>
+</section>
 <section class="panel"><div class="panel-head"><div><p class="eyebrow">CUSTOMER MESSAGES</p><h2>Enquiries &amp; Booking Management</h2></div><div class="booking-toolbar-actions"><button id="export-enquiries" class="secondary" type="button">Export CSV</button><button id="refresh" class="secondary" type="button">Refresh</button></div></div>
 <div class="booking-filters">
 <label>Search enquiries<input id="enquiry-search" type="search" placeholder="Name, phone, email, service…"></label>
