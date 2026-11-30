@@ -49,7 +49,7 @@ $("#export-enquiries")?.addEventListener("click",()=>{
  const columns=["name","email","phone","service","event_date","event_location","guest_count","status","created_at","tracking_code","message"];
  const csvCell=value=>'"'+String(value??"").replace(/"/g,'""')+'"';
  const csv=[columns.join(","),...rows.map(row=>columns.map(key=>csvCell(row[key])).join(","))].join("\r\n");
- const blob=new Blob(["\\uFEFF",csv],{type:"text/csv;charset=utf-8"});
+ const blob=new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8"});
  const url=URL.createObjectURL(blob),link=document.createElement("a");
  link.href=url;link.download="elshan-enquiries-"+new Date().toISOString().slice(0,10)+".csv";
  document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);
