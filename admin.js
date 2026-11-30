@@ -7,7 +7,7 @@ function message(selector,text){$(selector).textContent=text}
 async function showDashboard(session){
   const {data:isAdmin,error}=await supabase.rpc("is_elshan_admin");
   if(error||!isAdmin){await supabase.auth.signOut();message("#login-status","This account is not authorised for the admin dashboard.");return}
-  loginPanel.hidden=true;recoveryPanel.hidden=true;dashboard.hidden=false;await Promise.all([loadEnquiries(),loadGallery(),loadSettings(),loadTeam(),loadDateBlocks(),loadActivityLog()]);
+  loginPanel.hidden=true;recoveryPanel.hidden=true;dashboard.hidden=false;await Promise.all([loadEnquiries(),loadGallery(),loadSettings(),loadTeam(),loadDateBlocks(),loadActivityLog(),loadCustomerReviewsAdmin()]);
 }
 if(recoveryMode){
   loginPanel.hidden=true;recoveryPanel.hidden=false;
@@ -439,3 +439,49 @@ $("#date-block-form")?.addEventListener("submit",async e=>{
  else{message("#date-block-status","Date marked unavailable.");form.reset();await loadDateBlocks()}
  button.disabled=false;
 });
+
+// Admin moderation for customer-submitted reviews.
+async function loadCustomerReviewsAdmin(){
+ const box=$("#review-admin-list");if(!box)return;
+ box.textContent="Loading customer reviews…";
+ const filter=$("#review-admin-filter")?.value||"pending";
+ let query=supabase.from("customer_reviews").select("*").order("created_at",{ascending:false}).limit(100);
+ if(filter!=="all")query=query.eq("status",filter);
+ const {data,error}=await query;
+ if(error){box.textContent="Could not load reviews: "+error.message;$("#review-admin-count").textContent="Reviews unavailable";return}
+ box.replaceChildren();
+ $("#review-admin-count").textContent=(data?.length||0)+" review"+(data?.length===1?"":"s")+" shown";
+ if(!data?.length){box.textContent=filter==="pending"?"There are no reviews waiting for approval.":"No reviews found for this filter.";return}
+ data.forEach(review=>{
+  const card=document.createElement("article");card.className="review-admin-card";
+  const head=document.createElement("div");head.className="review-admin-head";
+  const identity=document.createElement("div");
+  const name=document.createElement("strong");name.textContent=review.display_name;
+  const meta=document.createElement("small");meta.textContent=review.service+" · "+new Date(review.created_at).toLocaleString();
+  identity.append(name,meta);
+  const status=document.createElement("span");status.className="review-admin-status review-status-"+review.status;status.textContent=review.status.toUpperCase();
+  head.append(identity,status);
+  const stars=document.createElement("div");stars.className="review-admin-stars";stars.textContent="★".repeat(Number(review.rating))+"☆".repeat(5-Number(review.rating));
+  const body=document.createElement("p");body.textContent=review.review_text;
+  const actions=document.createElement("div");actions.className="review-admin-actions";
+  if(review.status!=="approved"){
+   const approve=document.createElement("button");approve.type="button";approve.textContent="Approve";approve.addEventListener("click",()=>moderateCustomerReview(review.id,"approved",approve));actions.append(approve);
+  }
+  if(review.status!=="rejected"){
+   const reject=document.createElement("button");reject.type="button";reject.className="secondary";reject.textContent="Reject";reject.addEventListener("click",()=>moderateCustomerReview(review.id,"rejected",reject));actions.append(reject);
+  }
+  if(review.status!=="pending"){
+   const pending=document.createElement("button");pending.type="button";pending.className="secondary";pending.textContent="Move to pending";pending.addEventListener("click",()=>moderateCustomerReview(review.id,"pending",pending));actions.append(pending);
+  }
+  card.append(head,stars,body,actions);box.append(card);
+ });
+}
+async function moderateCustomerReview(id,status,button){
+ button.disabled=true;
+ const {error}=await supabase.from("customer_reviews").update({status}).eq("id",id);
+ if(error){alert("Could not update review: "+error.message);button.disabled=false;return}
+ await loadCustomerReviewsAdmin();
+}
+$("#reviews-refresh")?.addEventListener("click",loadCustomerReviewsAdmin);
+$("#review-admin-filter")?.addEventListener("change",loadCustomerReviewsAdmin);
+
