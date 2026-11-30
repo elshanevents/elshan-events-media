@@ -16,7 +16,7 @@
 <title>Elshan Events and Media | Event Planning, Catering &amp; Creative Media</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261130-premium-refresh1"><script type="module" src="script.js?v=20261130-director1"></script>
+<link rel="stylesheet" href="styles.css?v=20261130-customer-reviews1"><script type="module" src="script.js?v=20261130-director1"></script>
 </head>
 <body>
 <header class="site-header"><a class="brand" href="#home"><img src="logo.svg" alt="Elshan Events and Media logo"></a>
@@ -204,6 +204,25 @@
 </section>
 <section class="booking section" id="book"><div class="booking-copy"><p class="eyebrow">LET'S GET STARTED</p><h2>Make your next<br>event <em>happen.</em></h2><p>Share a few details and our team will get back to you about your enquiry.</p><div class="contact-line">✦ Creating Moments. Capturing Memories.</div></div>
 <form class="booking-form" id="enquiry-form"><label>Your name<input name="name" type="text" placeholder="Full name" required></label><label>Email address<input name="email" type="email" placeholder="you@example.com" required></label><label>Phone / WhatsApp<input name="phone" type="tel" placeholder="Your contact number" required></label><label>Event date<input name="event_date" type="date"></label><label>Event location<input name="event_location" type="text" placeholder="Venue or town"></label><label>Estimated number of guests<input name="guest_count" type="number" min="1" max="100000" placeholder="e.g. 100"></label><label>Service you need<select name="service" required><option value="">Choose a service</option><option>Catering &amp; Cafeteria</option><option>Photography</option><option>Videography</option><option>Live Band &amp; MC</option><option>Event Decorations</option><option>Graphic Design</option><option>Multiple services</option><option>Other</option></select></label><label class="wide">Tell us about your event<textarea name="message" rows="4" placeholder="Event date, location, guest count and what you have in mind..."></textarea></label><button class="button button-orange" type="submit">Send Enquiry ↗</button><p class="form-status wide" id="form-status" role="status">Your enquiry will be sent securely to our team.</p></form></section>
+
+<section class="customer-reviews section" id="customer-reviews">
+ <div class="section-heading"><div><p class="eyebrow">KIND WORDS FROM CLIENTS</p><h2>Customer <em>reviews</em></h2></div><p>Real feedback from customers who have experienced our services. Reviews are checked by our team before appearing here.</p></div>
+ <div class="reviews-summary" id="reviews-summary" aria-live="polite">Loading customer reviews…</div>
+ <div class="reviews-grid" id="customer-reviews-list" aria-live="polite"><p class="reviews-empty">Loading approved reviews…</p></div>
+ <div class="review-form-panel">
+  <div><p class="eyebrow">SHARE YOUR EXPERIENCE</p><h3>How did we do?</h3><p>Your feedback helps us improve and helps other customers learn about our services.</p></div>
+  <form id="customer-review-form" class="customer-review-form">
+   <label>Your name<input name="display_name" required minlength="2" maxlength="80" autocomplete="name" placeholder="Your name"></label>
+   <label>Service used<select name="service" required><option value="">Choose a service</option><option>Catering &amp; Cafeteria</option><option>Photography</option><option>Videography</option><option>Live Band &amp; MC</option><option>Event Decorations</option><option>Graphic Design</option><option>Event Planning</option><option>Other</option></select></label>
+   <label>Rating<select name="rating" required><option value="">Choose a rating</option><option value="5">★★★★★ — Excellent</option><option value="4">★★★★☆ — Very good</option><option value="3">★★★☆☆ — Good</option><option value="2">★★☆☆☆ — Fair</option><option value="1">★☆☆☆☆ — Poor</option></select></label>
+   <label class="review-wide">Your review<textarea name="review_text" required minlength="15" maxlength="700" rows="4" placeholder="Tell us about your experience (15–700 characters)"></textarea></label>
+   <label class="review-honeypot" aria-hidden="true">Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label>
+   <button class="button button-orange" type="submit">Submit review ↗</button>
+   <p class="review-form-status" id="review-form-status" role="status" aria-live="polite">Reviews are published only after our team has checked them.</p>
+  </form>
+ </div>
+</section>
+
 </main>
 <footer class="site-footer"><a class="footer-logo" href="#home"><img src="logo.svg" alt="Elshan Events and Media"></a><p>Creating Moments. Capturing Memories.</p><div class="footer-links"><a href="#services">Services</a><a href="#gallery">Gallery</a><a href="#faq">FAQs</a><a href="#book">Book Us</a><a href="#contact-us">Contact Us</a><a href="admin.html" rel="nofollow">Admin Login</a></div><small>© <span id="year"></span> Elshan Events and Media. All rights reserved.</small><p class="developer-credit">Website designed &amp; developed by <strong>Eugene Media graphix</strong><span> · </span><a href="tel:+254757783275">0757783275</a><span> · </span><a href="mailto:eugeneaswani6@gmail.com">eugeneaswani6@gmail.com</a></p></footer>
 </body></html>
