@@ -103,7 +103,77 @@ async function loadTeam() {
 
 loadTeam();
 
-// Load published portfolio uploads and present all gallery photos as a smooth slideshow.
+// Premium portfolio: category filters, responsive cards and accessible photo lightbox.
+const portfolioCategories = {
+  weddings: "Weddings & Celebrations",
+  corporate: "Corporate Events",
+  catering: "Catering & Cafeteria",
+  decor: "Event Decorations & Setups",
+  "photo-video": "Photography & Videography",
+  branding: "Graphic Design & Branding"
+};
+function portfolioCategory(value, title = "") {
+  const text = (String(value || "") + " " + String(title || "")).toLowerCase();
+  if (/corporate|conference|business|office|seminar|workshop/.test(text)) return "corporate";
+  if (/cater|food|cafeteria|meal|buffet|kitchen/.test(text)) return "catering";
+  if (/photo|video|camera|film|media/.test(text)) return "photo-video";
+  if (/graphic|design|brand|logo|poster|print/.test(text)) return "branding";
+  if (/decor|floral|marquee|tent|setup|table|venue|stage|chair/.test(text)) return "decor";
+  return "weddings";
+}
+function setupPortfolioLightbox() {
+  if (document.querySelector("#portfolio-lightbox")) return;
+  const dialog = document.createElement("dialog");
+  dialog.id = "portfolio-lightbox";
+  dialog.className = "portfolio-lightbox";
+  dialog.innerHTML = '<form method="dialog"><button class="portfolio-lightbox-close" aria-label="Close image viewer">×</button></form><img alt=""><p></p>';
+  document.body.append(dialog);
+  dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
+  return dialog;
+}
+function initPortfolio() {
+  const grid = document.querySelector(".gallery-grid");
+  const filters = document.querySelector("#portfolio-filters");
+  if (!grid || !filters) return;
+  const staticTiles = [...grid.querySelectorAll(".gallery-tile")];
+  staticTiles.forEach(tile => {
+    const label = tile.querySelector("figcaption")?.textContent || "";
+    const alt = tile.querySelector("img")?.alt || "";
+    tile.dataset.category = portfolioCategory(label + " " + alt);
+    const image = tile.querySelector("img");
+    if (image) { image.tabIndex = 0; image.setAttribute("role", "button"); image.setAttribute("aria-label", "View " + label); }
+  });
+  filters.addEventListener("click", event => {
+    const button = event.target.closest("[data-filter]");
+    if (!button) return;
+    const selected = button.dataset.filter;
+    filters.querySelectorAll(".portfolio-filter").forEach(item => {
+      const active = item === button;
+      item.classList.toggle("active", active);
+      item.setAttribute("aria-pressed", String(active));
+    });
+    grid.querySelectorAll(".gallery-tile").forEach(tile => {
+      tile.hidden = selected !== "all" && tile.dataset.category !== selected;
+    });
+  });
+  const dialog = setupPortfolioLightbox();
+  function openImage(image) {
+    if (!dialog || !image) return;
+    const preview = dialog.querySelector("img");
+    preview.src = image.currentSrc || image.src;
+    preview.alt = image.alt || "Elshan Events portfolio image";
+    dialog.querySelector("p").textContent = image.closest("figure")?.querySelector("figcaption")?.textContent || image.alt;
+    if (!dialog.open) dialog.showModal();
+  }
+  grid.addEventListener("click", event => {
+    const image = event.target.closest(".gallery-tile img");
+    if (image) openImage(image);
+  });
+  grid.addEventListener("keydown", event => {
+    const image = event.target.closest(".gallery-tile img");
+    if (image && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); openImage(image); }
+  });
+}
 async function loadGallery() {
   const grid = document.querySelector(".gallery-grid");
   if (!grid) return;
@@ -114,61 +184,28 @@ async function loadGallery() {
   if (error) console.error("Gallery uploads could not be loaded:", error);
   if (data?.length) {
     const fragment = document.createDocumentFragment();
-    data.forEach(item => {
+    data.filter(item => item.media_type !== "video").forEach(item => {
       if (!item.media_url) return;
-      const figure = document.createElement("figure"); figure.className = "gallery-tile";
-      if (item.media_type === "video") {
-        const video = document.createElement("video"); video.src = item.media_url;
-        video.controls = true; video.preload = "metadata"; video.playsInline = true;
-        video.setAttribute("aria-label", item.title || "Elshan Events portfolio video"); figure.append(video);
-      } else {
-        const image = document.createElement("img"); image.src = item.media_url;
-        image.alt = item.description || item.title || "Elshan Events portfolio photo";
-        image.loading = "lazy"; image.onerror = () => figure.remove(); figure.append(image);
-      }
+      const figure = document.createElement("figure");
+      figure.className = "gallery-tile";
+      figure.dataset.category = portfolioCategory(item.category, item.title);
+      const image = document.createElement("img");
+      image.src = item.media_url;
+      image.alt = item.description || item.title || "Elshan Events portfolio photo";
+      image.loading = "lazy";
+      image.tabIndex = 0;
+      image.setAttribute("role", "button");
+      image.setAttribute("aria-label", "View " + image.alt);
+      image.onerror = () => figure.remove();
+      figure.append(image);
       const caption = document.createElement("figcaption");
-      caption.textContent = item.title || item.category || "Elshan Events"; figure.append(caption); fragment.append(figure);
+      caption.textContent = item.title || portfolioCategories[figure.dataset.category];
+      figure.append(caption);
+      fragment.append(figure);
     });
-    if (fragment.childElementCount) grid.append(fragment);
+    grid.append(fragment);
   }
-  initGallerySlideshow(grid);
-}
-function initGallerySlideshow(grid) {
-  if (grid.dataset.slideshowReady === "true") return;
-  const tiles = [...grid.querySelectorAll(".gallery-tile")];
-  const photos = tiles.filter(tile => tile.querySelector("img"));
-  const videos = tiles.filter(tile => tile.querySelector("video"));
-  if (!photos.length) return;
-  grid.dataset.slideshowReady = "true"; grid.classList.add("gallery-slideshow");
-  const slides = document.createElement("div"); slides.className = "gallery-slides"; slides.setAttribute("aria-live", "polite");
-  const dots = document.createElement("div"); dots.className = "gallery-dots";
-  const controls = document.createElement("div"); controls.className = "gallery-controls";
-  const prev = document.createElement("button"); prev.type = "button"; prev.className = "gallery-arrow"; prev.setAttribute("aria-label", "Previous photo"); prev.textContent = "‹";
-  const next = document.createElement("button"); next.type = "button"; next.className = "gallery-arrow"; next.setAttribute("aria-label", "Next photo"); next.textContent = "›";
-  const pause = document.createElement("button"); pause.type = "button"; pause.className = "gallery-pause"; pause.textContent = "Pause slideshow";
-  controls.append(prev, next);
-  photos.forEach((tile, i) => {
-    tile.classList.add("gallery-slide"); tile.hidden = i !== 0; slides.append(tile);
-    const dot = document.createElement("button"); dot.type = "button"; dot.className = "gallery-dot";
-    dot.setAttribute("aria-label", "Show photo " + (i + 1)); dot.addEventListener("click", () => { show(i); restart(); }); dots.append(dot);
-  });
-  const videoShelf = document.createElement("div"); videoShelf.className = "gallery-video-shelf"; videos.forEach(v => videoShelf.append(v));
-  grid.replaceChildren(slides, controls, dots, pause, videoShelf);
-  let current = 0, timer = null, paused = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function show(n) {
-    current = (n + photos.length) % photos.length;
-    photos.forEach((tile, i) => { tile.hidden = i !== current; });
-    [...dots.children].forEach((dot, i) => { dot.classList.toggle("active", i === current); dot.setAttribute("aria-current", i === current ? "true" : "false"); });
-  }
-  function stop() { if (timer) window.clearInterval(timer); timer = null; }
-  function start() { stop(); if (!paused && photos.length > 1) timer = window.setInterval(() => show(current + 1), 5000); }
-  function restart() { start(); }
-  prev.addEventListener("click", () => { show(current - 1); restart(); });
-  next.addEventListener("click", () => { show(current + 1); restart(); });
-  pause.addEventListener("click", () => { paused = !paused; pause.textContent = paused ? "Play slideshow" : "Pause slideshow"; paused ? stop() : start(); });
-  grid.addEventListener("mouseenter", stop); grid.addEventListener("mouseleave", start);
-  grid.addEventListener("focusin", stop); grid.addEventListener("focusout", start);
-  show(0); if (paused) pause.textContent = "Play slideshow"; start();
+  initPortfolio();
 }
 loadGallery();
 
