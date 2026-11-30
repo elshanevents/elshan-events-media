@@ -637,3 +637,90 @@ trackerForm?.addEventListener("submit", async event => {
     button.disabled = false;
   }
 });
+
+// Customer reviews: visitors can submit feedback, but only admin-approved reviews are public.
+const reviewList = document.querySelector("#customer-reviews-list");
+const reviewSummary = document.querySelector("#reviews-summary");
+const reviewForm = document.querySelector("#customer-review-form");
+const reviewFormStatus = document.querySelector("#review-form-status");
+
+function reviewStars(rating) {
+  return "★".repeat(Number(rating) || 0) + "☆".repeat(5 - (Number(rating) || 0));
+}
+async function loadCustomerReviews() {
+  if (!reviewList) return;
+  const { data, error } = await supabase.from("customer_reviews")
+    .select("id, display_name, service, rating, review_text, created_at")
+    .eq("status", "approved").order("created_at", { ascending: false }).limit(12);
+  reviewList.replaceChildren();
+  if (error) {
+    console.error("Customer reviews could not be loaded:", error);
+    reviewSummary.textContent = "Customer reviews are temporarily unavailable.";
+    reviewList.textContent = "Please check back soon.";
+    return;
+  }
+  if (!data?.length) {
+    reviewSummary.textContent = "Be the first customer to share an approved review.";
+    const empty = document.createElement("p");
+    empty.className = "reviews-empty";
+    empty.textContent = "No customer reviews have been published yet. If you have used our services, we would love to hear from you.";
+    reviewList.append(empty);
+    return;
+  }
+  const average = data.reduce((sum, item) => sum + Number(item.rating), 0) / data.length;
+  reviewSummary.textContent = data.length + " published review" + (data.length === 1 ? "" : "s") + " · " + average.toFixed(1) + " / 5 average rating";
+  data.forEach(item => {
+    const card = document.createElement("article");
+    card.className = "customer-review-card";
+    const stars = document.createElement("div");
+    stars.className = "customer-review-stars";
+    stars.setAttribute("aria-label", item.rating + " out of 5 stars");
+    stars.textContent = reviewStars(item.rating);
+    const quote = document.createElement("p");
+    quote.className = "customer-review-text";
+    quote.textContent = "“" + item.review_text + "”";
+    const name = document.createElement("strong");
+    name.textContent = item.display_name;
+    const service = document.createElement("small");
+    service.textContent = item.service;
+    const footer = document.createElement("div");
+    footer.className = "customer-review-footer";
+    footer.append(name, service);
+    card.append(stars, quote, footer);
+    reviewList.append(card);
+  });
+}
+loadCustomerReviews();
+
+reviewForm?.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!reviewForm.reportValidity()) return;
+  const values = new FormData(reviewForm);
+  if (String(values.get("website") || "").trim()) {
+    reviewFormStatus.textContent = "Thank you. Your review has been received for checking.";
+    reviewForm.reset();
+    return;
+  }
+  const button = reviewForm.querySelector('button[type="submit"]');
+  const payload = {
+    display_name: String(values.get("display_name") || "").trim(),
+    service: String(values.get("service") || "").trim(),
+    rating: Number(values.get("rating")),
+    review_text: String(values.get("review_text") || "").trim(),
+    status: "pending"
+  };
+  button.disabled = true;
+  reviewFormStatus.textContent = "Submitting your review…";
+  try {
+    const { error } = await supabase.from("customer_reviews").insert(payload);
+    if (error) throw error;
+    reviewForm.reset();
+    reviewFormStatus.textContent = "Thank you for sharing your experience! Your review has been submitted and will appear after our team approves it.";
+  } catch (error) {
+    console.error("Customer review submission failed:", error);
+    reviewFormStatus.textContent = "We couldn't submit your review right now. Please try again later.";
+  } finally {
+    button.disabled = false;
+  }
+});
+
