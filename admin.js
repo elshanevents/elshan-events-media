@@ -256,7 +256,14 @@ function renderEnquiries(){
    const whatsapp=document.createElement("a");whatsapp.className="contact-action";whatsapp.href="https://wa.me/"+customerPhone+"?text="+encodeURIComponent("Hello "+(item.name||"there")+", thank you for contacting Elshan Events and Media. We are following up on your "+(item.service||"event")+" enquiry.");whatsapp.target="_blank";whatsapp.rel="noopener noreferrer";whatsapp.textContent="WhatsApp customer";actions.append(whatsapp);
   }
   if(item.email){
-   const email=document.createElement("a");email.className="contact-action";email.href="mailto:"+encodeURIComponent(item.email)+"?subject="+encodeURIComponent("Following up on your Elshan Events enquiry")+"&body="+encodeURIComponent("Hello "+(item.name||"there")+",\\n\\nThank you for contacting Elshan Events and Media. We are following up on your enquiry for "+(item.service||"our services")+".\\n\\nPlease let us know a convenient time to discuss your event requirements.\\n\\nKind regards,\\nElshan Events and Media");email.textContent="Email customer";actions.append(email);
+   const email=document.createElement("a");email.className="contact-action";email.href="mailto:"+encodeURIComponent(item.email)+"?subject="+encodeURIComponent("Following up on your Elshan Events enquiry")+"&body="+encodeURIComponent("Hello "+(item.name||"there")+",
+
+Thank you for contacting Elshan Events and Media. We are following up on your enquiry for "+(item.service||"our services")+".
+
+Please let us know a convenient time to discuss your event requirements.
+
+Kind regards,
+Elshan Events and Media");email.textContent="Email customer";actions.append(email);
   }
   const copy=document.createElement("button");copy.type="button";copy.className="contact-action copy-action";copy.textContent="Copy booking summary";
   copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(summary);copy.textContent="Summary copied";setTimeout(()=>copy.textContent="Copy booking summary",1800)}catch{alert("Copy is unavailable in this browser. You can still review the booking details above.")}});
