@@ -143,10 +143,19 @@ function initPortfolio() {
     const image = tile.querySelector("img");
     if (image) { image.tabIndex = 0; image.setAttribute("role", "button"); image.setAttribute("aria-label", "View " + label); }
   });
+  const sliderControls = document.querySelector(".portfolio-slider-controls");
+  sliderControls?.addEventListener("click", event => {
+    const button = event.target.closest("[data-gallery-direction]");
+    if (!button) return;
+    const firstVisible = [...grid.querySelectorAll(".gallery-tile")].find(tile => !tile.hidden);
+    const distance = firstVisible ? firstVisible.getBoundingClientRect().width + 18 : grid.clientWidth * 0.8;
+    grid.scrollBy({ left: Number(button.dataset.galleryDirection) * distance, behavior: "smooth" });
+  });
   filters.addEventListener("click", event => {
     const button = event.target.closest("[data-filter]");
     if (!button) return;
     const selected = button.dataset.filter;
+    grid.scrollTo({ left: 0, behavior: "smooth" });
     filters.querySelectorAll(".portfolio-filter").forEach(item => {
       const active = item === button;
       item.classList.toggle("active", active);
