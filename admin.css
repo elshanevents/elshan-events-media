@@ -89,3 +89,10 @@ textarea{display:block;width:100%;padding:12px;border:1px solid #dce2ea;margin-t
 .report-line{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #f0f2f5;font-size:12px}
 .report-line strong{font-variant-numeric:tabular-nums}
 @media(max-width:650px){.report-heading{flex-direction:column}.report-heading button{width:100%}.report-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.report-breakdown{grid-template-columns:1fr}.upcoming-event{align-items:flex-start;flex-direction:column;gap:5px}.report-date-filters{grid-template-columns:1fr}}
+
+/* Stage 4: customer follow-up shortcuts */
+.enquiry-contact-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+.contact-action{display:inline-flex;align-items:center;justify-content:center;padding:8px 11px;border:1px solid #dce6f2;border-radius:5px;background:#f5f8fc;color:var(--blue);font:700 11px Arial;text-decoration:none;cursor:pointer}
+.contact-action:hover{background:#eaf2fc;color:#075fc0}
+.copy-action{font-size:11px}
+@media(max-width:520px){.enquiry-contact-actions{display:grid;grid-template-columns:1fr}.contact-action{width:100%}}
