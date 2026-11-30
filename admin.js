@@ -199,9 +199,9 @@ function renderEnquiries(){
    select.disabled=false;
   });
   const actions=document.createElement("div");actions.className="enquiry-contact-actions";
-  const digits=String(item.phone||"").replace(/\\D/g,"");
+  const digits=String(item.phone||"").replace(/\D/g,"");
   const customerPhone=digits.startsWith("0")?"254"+digits.slice(1):digits.startsWith("254")?digits:digits;
-  const summary=["Elshan Events and Media booking enquiry", "Customer: "+(item.name||"Not provided"),"Service: "+(item.service||"Not specified"),"Event date: "+(item.event_date||"Not provided"),"Location: "+(item.event_location||"Not provided"),"Guests: "+(item.guest_count||"Not provided"),"Status: "+(item.status||"new"),"Phone: "+(item.phone||"Not provided"),"Email: "+(item.email||"Not provided"),"Message: "+(item.message||"Not provided")].join("\\n");
+  const summary=["Elshan Events and Media booking enquiry", "Customer: "+(item.name||"Not provided"),"Service: "+(item.service||"Not specified"),"Event date: "+(item.event_date||"Not provided"),"Location: "+(item.event_location||"Not provided"),"Guests: "+(item.guest_count||"Not provided"),"Status: "+(item.status||"new"),"Phone: "+(item.phone||"Not provided"),"Email: "+(item.email||"Not provided"),"Message: "+(item.message||"Not provided")].join("\n");
   if(customerPhone.length>=10&&customerPhone.length<=15){
    const whatsapp=document.createElement("a");whatsapp.className="contact-action";whatsapp.href="https://wa.me/"+customerPhone+"?text="+encodeURIComponent("Hello "+(item.name||"there")+", thank you for contacting Elshan Events and Media. We are following up on your "+(item.service||"event")+" enquiry.");whatsapp.target="_blank";whatsapp.rel="noopener noreferrer";whatsapp.textContent="WhatsApp customer";actions.append(whatsapp);
   }
