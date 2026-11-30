@@ -141,7 +141,7 @@ async function loadGallery() {
     figure.append(caption);
     fragment.append(figure);
   });
-  if (fragment.childElementCount) grid.replaceChildren(fragment);
+  if (fragment.childElementCount) grid.append(fragment);
 }
 loadGallery();
 
