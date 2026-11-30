@@ -7,7 +7,7 @@ function message(selector,text){$(selector).textContent=text}
 async function showDashboard(session){
   const {data:isAdmin,error}=await supabase.rpc("is_elshan_admin");
   if(error||!isAdmin){await supabase.auth.signOut();message("#login-status","This account is not authorised for the admin dashboard.");return}
-  loginPanel.hidden=true;recoveryPanel.hidden=true;dashboard.hidden=false;await Promise.all([loadEnquiries(),loadGallery(),loadSettings(),loadTeam(),loadDateBlocks(),loadActivityLog(),loadCustomerReviewsAdmin()]);
+  loginPanel.hidden=true;recoveryPanel.hidden=true;dashboard.hidden=false;await Promise.all([loadEnquiries(),loadGallery(),loadSettings(),loadTeam(),loadDateBlocks(),loadActivityLog(),loadCustomerReviewsAdmin(),loadReferralRewardsAdmin()]);
 }
 if(recoveryMode){
   loginPanel.hidden=true;recoveryPanel.hidden=false;
@@ -485,3 +485,59 @@ async function moderateCustomerReview(id,status,button){
 $("#reviews-refresh")?.addEventListener("click",loadCustomerReviewsAdmin);
 $("#review-admin-filter")?.addEventListener("change",loadCustomerReviewsAdmin);
 
+
+
+// Customer loyalty and referral reward management.
+async function loadReferralRewardsAdmin(){
+ const box=$("#referral-admin-list");if(!box)return;
+ box.textContent="Loading referral rewards…";
+ const {data:rewards,error}=await supabase.from("referral_rewards").select("*").order("created_at",{ascending:false}).limit(200);
+ if(error){box.textContent="Could not load referral rewards: "+error.message;return}
+ const ids=[...new Set((rewards||[]).flatMap(r=>[r.referrer_enquiry_id,r.referred_enquiry_id]))];
+ let enquiryMap=new Map();
+ if(ids.length){
+  const {data:enquiries,error:enquiryError}=await supabase.from("enquiries").select("id,name,phone,service,tracking_code").in("id",ids);
+  if(enquiryError){box.textContent="Could not load linked bookings: "+enquiryError.message;return}
+  enquiryMap=new Map((enquiries||[]).map(e=>[e.id,e]));
+ }
+ const pendingCredits=(rewards||[]).filter(r=>r.referrer_reward_status==="pending").reduce((sum)=>sum+Number(r.referrer_credit_kes||500),0);
+ const pendingDiscounts=(rewards||[]).filter(r=>r.new_customer_discount_status==="pending").reduce((sum)=>sum+Number(r.new_customer_discount_kes||500),0);
+ $("#referral-total").textContent=String(rewards?.length||0);
+ $("#referral-credit-pending").textContent="KSh "+pendingCredits.toLocaleString("en-KE");
+ $("#referral-discount-pending").textContent="KSh "+pendingDiscounts.toLocaleString("en-KE");
+ box.replaceChildren();
+ if(!rewards?.length){box.textContent="No successful referrals yet. A reward record will appear when a referred booking is marked Completed.";return}
+ rewards.forEach(reward=>{
+  const referrer=enquiryMap.get(reward.referrer_enquiry_id)||{};
+  const referred=enquiryMap.get(reward.referred_enquiry_id)||{};
+  const card=document.createElement("article");card.className="referral-admin-card";
+  const heading=document.createElement("div");heading.className="referral-admin-heading";
+  const title=document.createElement("strong");title.textContent=(referrer.name||"Referring customer")+" referred "+(referred.name||"New customer");
+  const code=document.createElement("span");code.className="referral-code-pill";code.textContent="CODE "+reward.referral_code;
+  heading.append(title,code);
+  const details=document.createElement("p");details.textContent="Referrer: "+(referrer.phone||"Phone not recorded")+" · New customer: "+(referred.phone||"Phone not recorded")+" · Recorded: "+new Date(reward.created_at).toLocaleDateString();
+  const actions=document.createElement("div");actions.className="referral-reward-actions";
+  const credit=document.createElement("div");credit.className="referral-reward-item";
+  const creditLabel=document.createElement("span");creditLabel.textContent="KSh 500 customer credit";
+  const creditStatus=document.createElement("small");creditStatus.textContent=reward.referrer_reward_status==="issued"?"ISSUED":"PENDING";
+  const creditButton=document.createElement("button");creditButton.type="button";creditButton.className=reward.referrer_reward_status==="issued"?"secondary":"";
+  creditButton.textContent=reward.referrer_reward_status==="issued"?"Mark credit pending":"Mark credit issued";
+  creditButton.addEventListener("click",()=>updateReferralReward(reward.id,{referrer_reward_status:reward.referrer_reward_status==="issued"?"pending":"issued"},creditButton));
+  credit.append(creditLabel,creditStatus,creditButton);
+  const discount=document.createElement("div");discount.className="referral-reward-item";
+  const discountLabel=document.createElement("span");discountLabel.textContent="KSh 500 new-customer discount";
+  const discountStatus=document.createElement("small");discountStatus.textContent=reward.new_customer_discount_status==="issued"?"APPLIED":"PENDING";
+  const discountButton=document.createElement("button");discountButton.type="button";discountButton.className=reward.new_customer_discount_status==="issued"?"secondary":"";
+  discountButton.textContent=reward.new_customer_discount_status==="issued"?"Mark discount pending":"Mark discount applied";
+  discountButton.addEventListener("click",()=>updateReferralReward(reward.id,{new_customer_discount_status:reward.new_customer_discount_status==="issued"?"pending":"issued"},discountButton));
+  discount.append(discountLabel,discountStatus,discountButton);
+  actions.append(credit,discount);card.append(heading,details,actions);box.append(card);
+ });
+}
+async function updateReferralReward(id,updates,button){
+ button.disabled=true;
+ const {error}=await supabase.from("referral_rewards").update(updates).eq("id",id);
+ if(error){alert("Could not update referral reward: "+error.message);button.disabled=false;return}
+ await loadReferralRewardsAdmin();
+}
+$("#referrals-refresh")?.addEventListener("click",loadReferralRewardsAdmin);
