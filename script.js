@@ -166,6 +166,53 @@ function initGallerySlideshow(grid) {
 }
 loadGallery();
 
+// Public video showcase: displays published video uploads from the existing portfolio.
+async function loadVideoShowcase() {
+  const grid = document.querySelector("#video-showcase-grid");
+  if (!grid) return;
+  const { data, error } = await supabase.from("gallery_items")
+    .select("id, title, description, media_url, category, created_at")
+    .eq("is_published", true).eq("media_type", "video")
+    .order("created_at", { ascending: false }).limit(24);
+  if (error) {
+    console.error("Video showcase could not be loaded:", error);
+    grid.textContent = "Videos are temporarily unavailable. Please check back soon.";
+    return;
+  }
+  grid.replaceChildren();
+  if (!data?.length) {
+    const empty = document.createElement("p");
+    empty.className = "video-showcase-empty";
+    empty.textContent = "Our event videos will appear here soon.";
+    grid.append(empty);
+    return;
+  }
+  data.forEach(item => {
+    if (!item.media_url) return;
+    const card = document.createElement("article");
+    card.className = "video-showcase-card";
+    const player = document.createElement("video");
+    player.src = item.media_url;
+    player.controls = true;
+    player.preload = "metadata";
+    player.playsInline = true;
+    player.setAttribute("aria-label", item.title || "Elshan Events portfolio video");
+    const details = document.createElement("div");
+    details.className = "video-showcase-details";
+    const title = document.createElement("h3");
+    title.textContent = item.title || "Elshan Events video";
+    details.append(title);
+    if (item.category) {
+      const category = document.createElement("p");
+      category.textContent = item.category;
+      details.append(category);
+    }
+    card.append(player, details);
+    grid.append(card);
+  });
+}
+loadVideoShowcase();
+
 
 // Event budget calculator uses the published indicative starting prices.
 const budgetRates = {
