@@ -97,51 +97,72 @@ async function loadTeam() {
 
 loadTeam();
 
-// Load published portfolio uploads from Supabase into the public gallery.
-// The existing sample photos remain visible if no published uploads are available.
+// Load published portfolio uploads and present all gallery photos as a smooth slideshow.
 async function loadGallery() {
   const grid = document.querySelector(".gallery-grid");
   if (!grid) return;
-  const { data, error } = await supabase
-    .from("gallery_items")
+  const { data, error } = await supabase.from("gallery_items")
     .select("id, title, description, media_url, media_type, category, display_order, created_at")
-    .eq("is_published", true)
-    .order("display_order", { ascending: true })
-    .order("created_at", { ascending: false })
-    .limit(24);
-  if (error) {
-    console.error("Gallery uploads could not be loaded:", error);
-    return;
+    .eq("is_published", true).order("display_order", { ascending: true })
+    .order("created_at", { ascending: false }).limit(100);
+  if (error) console.error("Gallery uploads could not be loaded:", error);
+  if (data?.length) {
+    const fragment = document.createDocumentFragment();
+    data.forEach(item => {
+      if (!item.media_url) return;
+      const figure = document.createElement("figure"); figure.className = "gallery-tile";
+      if (item.media_type === "video") {
+        const video = document.createElement("video"); video.src = item.media_url;
+        video.controls = true; video.preload = "metadata"; video.playsInline = true;
+        video.setAttribute("aria-label", item.title || "Elshan Events portfolio video"); figure.append(video);
+      } else {
+        const image = document.createElement("img"); image.src = item.media_url;
+        image.alt = item.description || item.title || "Elshan Events portfolio photo";
+        image.loading = "lazy"; image.onerror = () => figure.remove(); figure.append(image);
+      }
+      const caption = document.createElement("figcaption");
+      caption.textContent = item.title || item.category || "Elshan Events"; figure.append(caption); fragment.append(figure);
+    });
+    if (fragment.childElementCount) grid.append(fragment);
   }
-  if (!data || data.length === 0) return;
-
-  const fragment = document.createDocumentFragment();
-  data.forEach((item) => {
-    if (!item.media_url) return;
-    const figure = document.createElement("figure");
-    figure.className = "gallery-tile";
-    if (item.media_type === "video") {
-      const video = document.createElement("video");
-      video.src = item.media_url;
-      video.controls = true;
-      video.preload = "metadata";
-      video.playsInline = true;
-      video.setAttribute("aria-label", item.title || "Elshan Events portfolio video");
-      figure.append(video);
-    } else {
-      const image = document.createElement("img");
-      image.src = item.media_url;
-      image.alt = item.description || item.title || "Elshan Events portfolio photo";
-      image.loading = "lazy";
-      image.onerror = () => { figure.hidden = true; };
-      figure.append(image);
-    }
-    const caption = document.createElement("figcaption");
-    caption.textContent = item.title || item.category || "Elshan Events";
-    figure.append(caption);
-    fragment.append(figure);
+  initGallerySlideshow(grid);
+}
+function initGallerySlideshow(grid) {
+  if (grid.dataset.slideshowReady === "true") return;
+  const tiles = [...grid.querySelectorAll(".gallery-tile")];
+  const photos = tiles.filter(tile => tile.querySelector("img"));
+  const videos = tiles.filter(tile => tile.querySelector("video"));
+  if (!photos.length) return;
+  grid.dataset.slideshowReady = "true"; grid.classList.add("gallery-slideshow");
+  const slides = document.createElement("div"); slides.className = "gallery-slides"; slides.setAttribute("aria-live", "polite");
+  const dots = document.createElement("div"); dots.className = "gallery-dots";
+  const controls = document.createElement("div"); controls.className = "gallery-controls";
+  const prev = document.createElement("button"); prev.type = "button"; prev.className = "gallery-arrow"; prev.setAttribute("aria-label", "Previous photo"); prev.textContent = "‹";
+  const next = document.createElement("button"); next.type = "button"; next.className = "gallery-arrow"; next.setAttribute("aria-label", "Next photo"); next.textContent = "›";
+  const pause = document.createElement("button"); pause.type = "button"; pause.className = "gallery-pause"; pause.textContent = "Pause slideshow";
+  controls.append(prev, next);
+  photos.forEach((tile, i) => {
+    tile.classList.add("gallery-slide"); tile.hidden = i !== 0; slides.append(tile);
+    const dot = document.createElement("button"); dot.type = "button"; dot.className = "gallery-dot";
+    dot.setAttribute("aria-label", "Show photo " + (i + 1)); dot.addEventListener("click", () => { show(i); restart(); }); dots.append(dot);
   });
-  if (fragment.childElementCount) grid.append(fragment);
+  const videoShelf = document.createElement("div"); videoShelf.className = "gallery-video-shelf"; videos.forEach(v => videoShelf.append(v));
+  grid.replaceChildren(slides, controls, dots, pause, videoShelf);
+  let current = 0, timer = null, paused = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function show(n) {
+    current = (n + photos.length) % photos.length;
+    photos.forEach((tile, i) => { tile.hidden = i !== current; });
+    [...dots.children].forEach((dot, i) => { dot.classList.toggle("active", i === current); dot.setAttribute("aria-current", i === current ? "true" : "false"); });
+  }
+  function stop() { if (timer) window.clearInterval(timer); timer = null; }
+  function start() { stop(); if (!paused && photos.length > 1) timer = window.setInterval(() => show(current + 1), 5000); }
+  function restart() { start(); }
+  prev.addEventListener("click", () => { show(current - 1); restart(); });
+  next.addEventListener("click", () => { show(current + 1); restart(); });
+  pause.addEventListener("click", () => { paused = !paused; pause.textContent = paused ? "Play slideshow" : "Pause slideshow"; paused ? stop() : start(); });
+  grid.addEventListener("mouseenter", stop); grid.addEventListener("mouseleave", start);
+  grid.addEventListener("focusin", stop); grid.addEventListener("focusout", start);
+  show(0); if (paused) pause.textContent = "Play slideshow"; start();
 }
 loadGallery();
 
