@@ -110,10 +110,12 @@ const portfolioCategories = {
   catering: "Catering & Cafeteria",
   decor: "Event Decorations & Setups",
   "photo-video": "Photography & Videography",
-  branding: "Graphic Design & Branding"
+  branding: "Graphic Design & Branding",
+  "band-entertainment": "Band & Entertainment"
 };
 function portfolioCategory(value, title = "") {
   const text = (String(value || "") + " " + String(title || "")).toLowerCase();
+  if (/band|entertainment|music|musician|dj|mc|emcee|performer|sound system/.test(text)) return "band-entertainment";
   if (/corporate|conference|business|office|seminar|workshop/.test(text)) return "corporate";
   if (/cater|food|cafeteria|meal|buffet|kitchen/.test(text)) return "catering";
   if (/photo|video|camera|film|media/.test(text)) return "photo-video";
