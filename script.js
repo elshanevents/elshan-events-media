@@ -151,6 +151,28 @@ function initPortfolio() {
     const distance = firstVisible ? firstVisible.getBoundingClientRect().width + 18 : grid.clientWidth * 0.8;
     grid.scrollBy({ left: Number(button.dataset.galleryDirection) * distance, behavior: "smooth" });
   });
+  let galleryPaused = false;
+  const galleryAutoSlide = window.setInterval(() => {
+    if (galleryPaused || document.hidden || document.querySelector("#portfolio-lightbox")?.open) return;
+    const visibleTiles = [...grid.querySelectorAll(".gallery-tile")].filter(tile => !tile.hidden);
+    if (visibleTiles.length < 2) return;
+    const first = visibleTiles[0];
+    const step = first.getBoundingClientRect().width + 18;
+    const maxScroll = grid.scrollWidth - grid.clientWidth;
+    if (grid.scrollLeft >= maxScroll - 8) {
+      grid.scrollTo({ left: 0, behavior: "smooth" });
+    } else {
+      grid.scrollBy({ left: step, behavior: "smooth" });
+    }
+  }, 4800);
+  [grid, sliderControls].filter(Boolean).forEach(element => {
+    element.addEventListener("mouseenter", () => { galleryPaused = true; });
+    element.addEventListener("mouseleave", () => { galleryPaused = false; });
+    element.addEventListener("focusin", () => { galleryPaused = true; });
+    element.addEventListener("focusout", () => { galleryPaused = false; });
+    element.addEventListener("touchstart", () => { galleryPaused = true; }, { passive: true });
+    element.addEventListener("touchend", () => { window.setTimeout(() => { galleryPaused = false; }, 3500); }, { passive: true });
+  });
   filters.addEventListener("click", event => {
     const button = event.target.closest("[data-filter]");
     if (!button) return;
