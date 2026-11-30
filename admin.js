@@ -100,6 +100,64 @@ function renderDashboardAnalytics(rows){
  });
 }
 let allEnquiries=[];
+
+function renderAdvancedReports(rows){
+ const today=new Date();today.setHours(0,0,0,0);
+ const upcoming=rows.filter(row=>row.status==="confirmed"&&row.event_date&&new Date(row.event_date+"T00:00:00")>=today)
+  .sort((a,b)=>a.event_date.localeCompare(b.event_date));
+ $("#upcoming-event-count").textContent=upcoming.length+" event"+(upcoming.length===1?"":"s");
+ const schedule=$("#upcoming-events");schedule.replaceChildren();
+ if(!upcoming.length){const note=document.createElement("p");note.className="status";note.textContent="No future confirmed events are currently listed.";schedule.append(note)}
+ upcoming.slice(0,12).forEach(row=>{
+  const item=document.createElement("article");item.className="upcoming-event";
+  const date=document.createElement("time");date.className="upcoming-date";
+  date.dateTime=row.event_date;
+  date.textContent=new Date(row.event_date+"T00:00:00").toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+  const details=document.createElement("div");details.className="upcoming-details";
+  const title=document.createElement("strong");title.textContent=(row.name||"Customer")+" · "+(row.service||"Service not specified");
+  const meta=document.createElement("small");meta.textContent=[row.event_location||null,row.guest_count?row.guest_count+" guests":null].filter(Boolean).join(" · ")||"Event details not provided";
+  details.append(title,meta);item.append(date,details);schedule.append(item);
+ });
+ const from=$("#report-date-from"),to=$("#report-date-to");
+ if(!from.value){const d=new Date(today);d.setDate(d.getDate()-29);from.value=d.toISOString().slice(0,10)}
+ if(!to.value)to.value=today.toISOString().slice(0,10);
+ const start=from.value?new Date(from.value+"T00:00:00"):null;
+ const end=to.value?new Date(to.value+"T23:59:59.999"):null;
+ const report=$("#activity-report");report.replaceChildren();
+ if(start&&end&&start>end){const warning=document.createElement("p");warning.className="status";warning.textContent="The start date must be on or before the end date.";report.append(warning);return}
+ const filtered=rows.filter(row=>{const date=new Date(row.created_at);return (!start||date>=start)&&(!end||date<=end)});
+ const stats=document.createElement("div");stats.className="report-stats";
+ const cards=[["Enquiries received",filtered.length],["Confirmed",filtered.filter(r=>r.status==="confirmed").length],["Completed",filtered.filter(r=>r.status==="completed").length],["Cancelled",filtered.filter(r=>r.status==="cancelled").length]];
+ cards.forEach(([label,value])=>{const card=document.createElement("div");card.className="report-stat";const strong=document.createElement("strong");strong.textContent=value;const small=document.createElement("small");small.textContent=label;card.append(strong,small);stats.append(card)});
+ const breakdown=document.createElement("div");breakdown.className="report-breakdown";
+ const statusCounts=["new","contacted","quoted","confirmed","completed","cancelled"].map(status=>[status,filtered.filter(r=>r.status===status).length]);
+ const serviceCounts=[...filtered.reduce((map,row)=>{const name=String(row.service||"Other");map.set(name,(map.get(name)||0)+1);return map},new Map()).entries()].sort((a,b)=>b[1]-a[1]);
+ [[ "By booking status",statusCounts ],[ "By service",serviceCounts ]].forEach(([heading,items])=>{
+  const group=document.createElement("div");group.className="report-breakdown-group";
+  const title=document.createElement("h3");title.textContent=heading;group.append(title);
+  if(!items.length){const empty=document.createElement("p");empty.className="status";empty.textContent="No records in this period.";group.append(empty)}
+  items.forEach(([name,count])=>{const line=document.createElement("div");line.className="report-line";const label=document.createElement("span");label.textContent=name.charAt(0).toUpperCase()+name.slice(1);const value=document.createElement("strong");value.textContent=count;line.append(label,value);group.append(line)});
+  breakdown.append(group);
+ });
+ report.append(stats,breakdown);
+}
+$("#report-date-from")?.addEventListener("change",()=>renderAdvancedReports(allEnquiries));
+$("#report-date-to")?.addEventListener("change",()=>renderAdvancedReports(allEnquiries));
+$("#export-activity-report")?.addEventListener("click",()=>{
+ const from=$("#report-date-from").value,to=$("#report-date-to").value;
+ const start=from?new Date(from+"T00:00:00"):null,end=to?new Date(to+"T23:59:59.999"):null;
+ if(start&&end&&start>end){alert("The start date must be on or before the end date.");return}
+ const rows=allEnquiries.filter(row=>{const date=new Date(row.created_at);return (!start||date>=start)&&(!end||date<=end)});
+ if(!rows.length){alert("There are no enquiries in this report period.");return}
+ const columns=["name","email","phone","service","event_date","event_location","guest_count","status","created_at"];
+ const cell=value=>'"'+String(value??"").replace(/"/g,'""')+'"';
+ const csv=[columns.join(","),...rows.map(row=>columns.map(key=>cell(row[key])).join(","))].join("\\r\\n");
+ const blob=new Blob(["\\uFEFF",csv],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;
+ link.download="elshan-booking-activity-"+(from||"all")+"-to-"+(to||"all")+".csv";
+ document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);
+});
+
 function getFilteredEnquiries(){
  const search=$("#enquiry-search").value.trim().toLowerCase();
  const status=$("#enquiry-status-filter").value;
@@ -137,7 +195,7 @@ function renderEnquiries(){
    const previous=item.status;select.disabled=true;
    const {error}=await supabase.from("enquiries").update({status:select.value}).eq("id",item.id);
    if(error){alert(error.message);select.value=previous}
-   else{item.status=select.value;renderDashboardAnalytics(allEnquiries);renderEnquiries()}
+   else{item.status=select.value;renderDashboardAnalytics(allEnquiries);renderAdvancedReports(allEnquiries);renderEnquiries()}
    select.disabled=false;
   });
   meta.append(date,select);article.append(title,details,meta);box.append(article);
@@ -149,6 +207,7 @@ async function loadEnquiries(){
  if(error){box.textContent=error.message;$("#enquiry-results-count").textContent="Could not load enquiries.";return}
  allEnquiries=data||[];
  renderDashboardAnalytics(allEnquiries);
+ renderAdvancedReports(allEnquiries);
  const services=[...new Set(allEnquiries.map(item=>item.service).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
  const serviceSelect=$("#enquiry-service-filter"),selected=serviceSelect.value;
  serviceSelect.replaceChildren();
@@ -200,7 +259,7 @@ async function loadTeam(){
  if(error){box.textContent=error.message;return}
  // Keep the Managing Director at the top of the admin list as well.
  data.sort((a,b)=>{
-  const isDirector=member=>/^managing\\s+director$/i.test(String(member.position||"").trim());
+  const isDirector=member=>/^managing\s+director$/i.test(String(member.position||"").trim());
   const priority=Number(isDirector(b))-Number(isDirector(a));
   return priority||(Number(a.display_order)-Number(b.display_order));
  });
@@ -210,7 +269,7 @@ async function loadTeam(){
   const row=document.createElement("article");row.className="team-admin-row";
   const details=document.createElement("div");
   const title=document.createElement("strong");title.textContent=member.position;
-  const subtitle=document.createElement("small");subtitle.textContent=[member.full_name||"Name not added",member.is_published?"Published":"Hidden",/^managing\\s+director$/i.test(String(member.position||"").trim())?"Always displayed first":null].filter(Boolean).join(" · ");
+  const subtitle=document.createElement("small");subtitle.textContent=[member.full_name||"Name not added",member.is_published?"Published":"Hidden",/^managing\s+director$/i.test(String(member.position||"").trim())?"Always displayed first":null].filter(Boolean).join(" · ");
   details.append(title,subtitle);
   const actions=document.createElement("div");actions.className="team-admin-actions";
   const edit=document.createElement("button");edit.type="button";edit.className="secondary";edit.textContent="Edit";

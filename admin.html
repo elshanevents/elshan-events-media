@@ -20,6 +20,21 @@
 </div>
 <p class="analytics-footnote">Figures are based on submitted enquiries and their current statuses. Revenue is not shown because enquiry records do not contain confirmed payment amounts.</p>
 </section>
+
+<section class="panel report-panel">
+ <div class="report-heading"><div><p class="eyebrow">EVENT OPERATIONS</p><h2>Upcoming confirmed events</h2><p class="status">A quick schedule of future bookings with confirmed status.</p></div><span id="upcoming-event-count" class="report-count">0 events</span></div>
+ <div id="upcoming-events" class="upcoming-events"><p class="status">Loading schedule…</p></div>
+</section>
+<section class="panel report-panel">
+ <div class="report-heading"><div><p class="eyebrow">PERFORMANCE REPORT</p><h2>Booking activity report</h2><p class="status">Analyse enquiries received within a selected date range.</p></div><button id="export-activity-report" class="secondary" type="button">Export report CSV</button></div>
+ <div class="report-date-filters">
+  <label>From date<input id="report-date-from" type="date"></label>
+  <label>To date<input id="report-date-to" type="date"></label>
+ </div>
+ <div id="activity-report" class="activity-report" aria-live="polite"><p class="status">Preparing report…</p></div>
+ <p class="analytics-footnote">This report measures enquiry activity, not payments or recognised revenue.</p>
+</section>
+
 <section class="panel"><div class="panel-head"><div><p class="eyebrow">CUSTOMER MESSAGES</p><h2>Enquiries &amp; Booking Management</h2></div><div class="booking-toolbar-actions"><button id="export-enquiries" class="secondary" type="button">Export CSV</button><button id="refresh" class="secondary" type="button">Refresh</button></div></div>
 <div class="booking-filters">
 <label>Search enquiries<input id="enquiry-search" type="search" placeholder="Name, phone, email, service…"></label>
