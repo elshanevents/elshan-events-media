@@ -494,3 +494,6 @@ body{background:#fff;color:var(--ink);-webkit-font-smoothing:antialiased}
 
 /* Customer referral field */
 .referral-field-note{display:block;margin-top:7px;color:#66758a;font-size:11px;line-height:1.6}
+
+/* Consistent, crisp line icons for the main services */
+.service-icon svg{display:block;width:25px;height:25px;stroke:currentColor;fill:none;}
