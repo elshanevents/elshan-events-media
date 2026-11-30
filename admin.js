@@ -111,7 +111,7 @@ async function loadTeam(){
   const edit=document.createElement("button");edit.type="button";edit.className="secondary";edit.textContent="Edit";
   edit.addEventListener("click",()=>{
    const form=$("#team-form");
-   ["id","full_name","position","bio","image_url","display_order"].forEach(key=>{if(form.elements[key])form.elements[key].value=member[key]??""});
+   ["id","full_name","position","bio","image_url","facebook_url","instagram_url","linkedin_url","tiktok_url","display_order"].forEach(key=>{if(form.elements[key])form.elements[key].value=member[key]??""});
    form.elements.is_published.checked=member.is_published;
    $("#team-status").textContent="Editing "+member.position+".";
    form.scrollIntoView({behavior:"smooth",block:"center"});
@@ -146,6 +146,10 @@ teamForm?.addEventListener("submit",async e=>{
    position:String(values.get("position")||"").trim(),
    bio:String(values.get("bio")||"").trim()||null,
    image_url:imageUrl,
+   facebook_url:String(values.get("facebook_url")||"").trim()||null,
+   instagram_url:String(values.get("instagram_url")||"").trim()||null,
+   linkedin_url:String(values.get("linkedin_url")||"").trim()||null,
+   tiktok_url:String(values.get("tiktok_url")||"").trim()||null,
    display_order:Number(values.get("display_order")||0),
    is_published:form.elements.is_published.checked,
    updated_at:new Date().toISOString()

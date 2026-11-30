@@ -27,7 +27,7 @@ async function loadTeam() {
   if (!grid) return;
   const { data, error } = await supabase
     .from("team_members")
-    .select("id, full_name, position, bio, image_url, display_order")
+    .select("id, full_name, position, bio, image_url, facebook_url, instagram_url, linkedin_url, tiktok_url, display_order")
     .eq("is_published", true)
     .order("display_order", { ascending: true });
   if (error) {
@@ -43,25 +43,54 @@ async function loadTeam() {
   data.forEach((member) => {
     const card = document.createElement("article");
     card.className = "team-card";
+    const portrait = document.createElement("div");
+    portrait.className = "team-portrait";
     const image = document.createElement("img");
     image.src = member.image_url || "logo.svg";
-    image.alt = member.full_name ? member.full_name + " profile" : "Elshan Events and Media logo";
+    image.alt = member.full_name ? member.full_name + " profile photo" : "Elshan Events and Media team";
     image.loading = "lazy";
+    image.onerror = () => { image.onerror = null; image.src = "logo.svg"; };
+    portrait.append(image);
     const content = document.createElement("div");
     content.className = "team-card-content";
-    if (member.full_name) {
-      const name = document.createElement("h3");
-      name.textContent = member.full_name;
-      content.append(name);
-    }
+    const eyebrow = document.createElement("span");
+    eyebrow.className = "team-card-eyebrow";
+    eyebrow.textContent = "ELSHAN EVENTS & MEDIA";
+    const name = document.createElement("h3");
+    name.textContent = member.full_name || member.position || "Our team";
     const position = document.createElement("p");
     position.className = "team-position";
     position.textContent = member.position;
     const bio = document.createElement("p");
     bio.className = "team-bio";
-    bio.textContent = member.bio || "Part of the team making every Elshan experience memorable.";
-    content.append(position, bio);
-    card.append(image, content);
+    bio.textContent = member.bio || "Helping bring thoughtful events, hospitality and creative experiences to life.";
+    content.append(eyebrow, name, position, bio);
+    const socials = [
+      ["facebook_url", "Facebook", "f"],
+      ["instagram_url", "Instagram", "ig"],
+      ["linkedin_url", "LinkedIn", "in"],
+      ["tiktok_url", "TikTok", "♪"]
+    ];
+    const links = document.createElement("div");
+    links.className = "team-social-links";
+    socials.forEach(([field, label, short]) => {
+      const raw = String(member[field] || "").trim();
+      if (!/^https?:\\/\\//i.test(raw)) return;
+      try {
+        const url = new URL(raw);
+        if (url.protocol !== "https:" && url.protocol !== "http:") return;
+        const link = document.createElement("a");
+        link.href = url.href;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.setAttribute("aria-label", label + " profile for " + (member.full_name || member.position));
+        link.title = label;
+        link.textContent = short;
+        links.append(link);
+      } catch (_) { /* Ignore invalid social profile URLs. */ }
+    });
+    if (links.childElementCount) content.append(links);
+    card.append(portrait, content);
     grid.append(card);
   });
 }

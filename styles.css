@@ -259,3 +259,24 @@
 .tracker-result p{margin:0;color:var(--muted);font-size:11px;line-height:1.8}
 .tracker-state{display:inline-block;padding:6px 10px;border-radius:30px;background:#edf5ff;color:#14569a;font-size:9px;font-weight:800;letter-spacing:1px}
 @media(max-width:620px){.tracker-form{grid-template-columns:1fr;padding:17px}.tracker-form button{width:100%}.tracker-status{grid-column:auto}}
+
+
+/* Meet Our Team — refined profile presentation */
+.team{position:relative;overflow:hidden}
+.team:before{content:"";position:absolute;width:360px;height:360px;right:-190px;top:30px;border-radius:50%;background:radial-gradient(circle,rgba(8,120,237,.09),transparent 68%);pointer-events:none}
+.team .section-heading,.team-grid{position:relative;z-index:1}
+.team-grid{gap:26px}
+.team-card{position:relative;border:1px solid rgba(8,120,237,.13);border-radius:18px;box-shadow:0 12px 34px rgba(18,48,84,.08);transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.team-card:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,var(--blue),#ff8a35);z-index:2}
+.team-card:hover{transform:translateY(-7px);border-color:rgba(8,120,237,.3);box-shadow:0 20px 42px rgba(18,48,84,.14)}
+.team-portrait{height:245px;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 35%,#fff 0,#eef5ff 58%,#fff1e7 100%);padding:20px}
+.team-portrait img{width:174px;height:174px;max-width:100%;object-fit:cover;border-radius:50%;border:6px solid #fff;box-shadow:0 8px 24px rgba(18,48,84,.16);background:#fff}
+.team-card-content{padding:22px 24px 25px}
+.team-card-eyebrow{display:block;margin-bottom:9px;color:#e66e24;font-size:9px;font-weight:800;letter-spacing:1.45px}
+.team-card h3{font-size:21px;line-height:1.25;margin-bottom:8px;color:var(--ink)}
+.team-position{display:inline-flex;align-items:center;margin:0 0 13px;padding:6px 11px;border-radius:999px;background:#edf5ff;color:var(--blue);font-size:10px;font-weight:800;letter-spacing:.45px;text-transform:uppercase}
+.team-bio{font-size:12px;line-height:1.85;min-height:44px}
+.team-social-links{display:flex;gap:8px;margin-top:18px;padding-top:15px;border-top:1px solid var(--line)}
+.team-social-links a{display:grid;place-items:center;width:33px;height:33px;border-radius:50%;background:#f2f6fb;color:var(--blue);font-size:11px;font-weight:800;text-decoration:none;transition:background .2s,color .2s,transform .2s}
+.team-social-links a:hover{background:var(--blue);color:#fff;transform:translateY(-2px)}
+@media(max-width:560px){.team-grid{gap:17px}.team-portrait{height:220px}.team-portrait img{width:158px;height:158px}.team-card-content{padding:20px}}
