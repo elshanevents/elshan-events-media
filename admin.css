@@ -119,3 +119,50 @@ textarea{display:block;width:100%;padding:12px;border:1px solid #dce2ea;margin-t
 .activity-log-meta,.activity-log-detail{margin:5px 0 0;font-size:11px;color:var(--muted);overflow-wrap:anywhere}
 .activity-log-detail{color:#3d4857;font-weight:700}
 @media(max-width:560px){.activity-log-filters{grid-template-columns:1fr}.activity-log-heading{flex-direction:column;gap:3px}}
+
+
+/* Premium Elshan admin sign-in experience */
+body:has(.login:not([hidden])){
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse at 12% 18%,rgba(8,120,237,.16),transparent 34%),
+    radial-gradient(ellipse at 88% 82%,rgba(255,101,0,.13),transparent 32%),
+    linear-gradient(135deg,#08182f 0%,#102d50 48%,#0a1b32 100%);
+  color:#18263a;
+}
+body:has(.login:not([hidden])) .shell{max-width:1100px;min-height:100vh;padding:28px 24px 34px;display:flex;flex-direction:column}
+body:has(.login:not([hidden])) header{width:100%;padding:7px 4px 24px;border-bottom:1px solid rgba(255,255,255,.13)}
+body:has(.login:not([hidden])) .brand{color:#fff;letter-spacing:2.4px}
+body:has(.login:not([hidden])) .brand img{filter:drop-shadow(0 5px 14px rgba(0,0,0,.18))}
+body:has(.login:not([hidden])) .brand small{color:#b8c8dc}
+body:has(.login:not([hidden])) .private{color:#ffd1ae;background:rgba(255,101,0,.13);border:1px solid rgba(255,160,90,.32);padding:8px 13px;border-radius:30px;letter-spacing:1.6px}
+body:has(.login:not([hidden])) .login{
+  width:min(100%,460px);max-width:460px;margin:auto;padding:42px 42px 36px;
+  border:1px solid rgba(255,255,255,.7);border-radius:22px;
+  background:rgba(255,255,255,.97);
+  box-shadow:0 28px 90px rgba(0,0,0,.28),0 5px 18px rgba(0,0,0,.1);
+  position:relative;overflow:hidden;
+}
+body:has(.login:not([hidden])) .login:before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,var(--blue),#42a5ff,var(--orange),var(--red))}
+body:has(.login:not([hidden])) .login .eyebrow{margin:0 0 12px;color:#0878ed;font-size:10px;letter-spacing:2.5px}
+body:has(.login:not([hidden])) .login h1{font-family:"DM Sans",Arial,sans-serif;font-size:32px;line-height:1.2;font-weight:800;letter-spacing:-1px;color:#14243b;margin:0 0 10px}
+body:has(.login:not([hidden])) .login>p:not(.eyebrow){margin:0 0 25px;color:#68778a;font-size:13px}
+body:has(.login:not([hidden])) .login label{display:block;margin:17px 0;color:#26364d;font-size:12px;font-weight:700}
+body:has(.login:not([hidden])) .login input{height:49px;margin-top:8px;padding:0 14px;border:1px solid #dce4ef;border-radius:10px;background:#f8fafd;color:#17283f;font:14px "DM Sans",Arial,sans-serif;outline:none;transition:border-color .2s,box-shadow .2s,background .2s}
+body:has(.login:not([hidden])) .login input:focus{border-color:#1682f5;background:#fff;box-shadow:0 0 0 4px rgba(8,120,237,.12)}
+body:has(.login:not([hidden])) .login form>button{width:100%;height:50px;margin-top:13px;border-radius:10px;background:linear-gradient(100deg,#0878ed,#075fc0);box-shadow:0 8px 18px rgba(8,120,237,.22);font-size:14px;letter-spacing:.2px;transition:transform .2s,box-shadow .2s}
+body:has(.login:not([hidden])) .login form>button:hover{background:linear-gradient(100deg,#086bd1,#064fa5);transform:translateY(-1px);box-shadow:0 11px 22px rgba(8,120,237,.28)}
+body:has(.login:not([hidden])) .login form>p:has(#forgot-password){text-align:center;margin:18px 0 0}
+body:has(.login:not([hidden])) #forgot-password{color:#0878ed;font-size:12px;font-weight:700;text-decoration:none}
+body:has(.login:not([hidden])) #forgot-password:hover{text-decoration:underline}
+body:has(.login:not([hidden])) .login .status{min-height:18px;margin:12px 0 0;text-align:center;overflow-wrap:anywhere}
+body:has(.login:not([hidden])) footer{color:rgba(225,236,249,.65);margin:20px 0 0;font-size:11px;letter-spacing:.3px}
+@media(max-width:560px){
+ body:has(.login:not([hidden])) .shell{padding:17px 15px 24px}
+ body:has(.login:not([hidden])) header{padding:5px 0 18px}
+ body:has(.login:not([hidden])) .brand img{width:105px!important;height:64px!important}
+ body:has(.login:not([hidden])) .private{font-size:8px;padding:7px 9px}
+ body:has(.login:not([hidden])) .login{padding:34px 23px 27px;border-radius:17px}
+ body:has(.login:not([hidden])) .login h1{font-size:28px}
+}
+@media(prefers-reduced-motion:reduce){body:has(.login:not([hidden])) .login input,body:has(.login:not([hidden])) .login form>button{transition:none}}
