@@ -301,15 +301,29 @@ async function loadGallery(){
  });
 }
 $("#upload-form").addEventListener("submit",async e=>{
- e.preventDefault();const f=new FormData(e.currentTarget),file=f.get("media");const status=$("#upload-status");const btn=e.currentTarget.querySelector("button");btn.disabled=true;status.textContent="Uploading…";
- const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"-");const path=crypto.randomUUID()+"-"+safeName;
- const {error:upErr}=await supabase.storage.from("portfolio-assets").upload(path,file,{upsert:false});
- if(upErr){status.textContent=upErr.message;btn.disabled=false;return}
- const {data:url}=supabase.storage.from("portfolio-assets").getPublicUrl(path);
- const media_type=file.type.startsWith("video/")?"video":"image";
- const {error}=await supabase.from("gallery_items").insert({title:f.get("title"),category:f.get("category")||null,media_url:url.publicUrl,media_type});
- if(error){status.textContent="File uploaded but gallery record failed: "+error.message}else{status.textContent="Media uploaded successfully.";e.currentTarget.reset();await loadGallery()}
- btn.disabled=false;
+ e.preventDefault();
+ const form=e.currentTarget, f=new FormData(form), files=Array.from(f.getAll("media")).filter(file=>file instanceof File && file.size>0);
+ const status=$("#upload-status"),btn=form.querySelector("button"),category=f.get("category"),sharedTitle=String(f.get("title")||"").trim();
+ if(!files.length){status.textContent="Please choose at least one file.";return}
+ btn.disabled=true;form.querySelector('input[name="media"]').disabled=true;
+ let succeeded=0,failed=0;const report=[];
+ for(let index=0;index<files.length;index++){
+  const file=files[index];
+  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"-");
+  const path=crypto.randomUUID()+"-"+safeName;
+  const displayTitle=files.length===1&&sharedTitle?sharedTitle:file.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").trim().slice(0,120)||"Untitled media";
+  status.textContent="Uploading "+(index+1)+" of "+files.length+": "+file.name;
+  const {error:upErr}=await supabase.storage.from("portfolio-assets").upload(path,file,{upsert:false});
+  if(upErr){failed++;report.push("✗ "+file.name+": "+upErr.message);continue}
+  const {data:url}=supabase.storage.from("portfolio-assets").getPublicUrl(path);
+  const media_type=file.type.startsWith("video/")?"video":"image";
+  const {error}=await supabase.from("gallery_items").insert({title:displayTitle,category,media_url:url.publicUrl,media_type});
+  if(error){failed++;report.push("✗ "+file.name+": record save failed — "+error.message)}
+  else{succeeded++;report.push("✓ "+file.name)}
+ }
+ status.textContent="Upload finished: "+succeeded+" successful, "+failed+" failed. "+report.join(" | ");
+ if(succeeded>0){form.reset();await loadGallery()}
+ btn.disabled=false;form.querySelector('input[name="media"]').disabled=false;
 });
 async function loadSettings(){
  const {data,error}=await supabase.from("site_settings").select("*").eq("id",1).single();if(error){message("#settings-status",error.message);return}
