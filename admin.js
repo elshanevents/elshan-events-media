@@ -54,7 +54,10 @@ $("#export-enquiries")?.addEventListener("click",()=>{
  link.href=url;link.download="elshan-enquiries-"+new Date().toISOString().slice(0,10)+".csv";
  document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);
 });
-$("#analytics-refresh")?.addEventListener("click",loadEnquiries);\n$("#activity-log-refresh")?.addEventListener("click",loadActivityLog);\n$("#activity-log-search")?.addEventListener("input",renderActivityLog);\n$("#activity-log-action")?.addEventListener("change",renderActivityLog);
+$("#analytics-refresh")?.addEventListener("click",loadEnquiries);
+$("#activity-log-refresh")?.addEventListener("click",loadActivityLog);
+$("#activity-log-search")?.addEventListener("input",renderActivityLog);
+$("#activity-log-action")?.addEventListener("change",renderActivityLog);
 function renderDashboardAnalytics(rows){
  const statuses=["new","contacted","quoted","confirmed","completed","cancelled"];
  const count=status=>rows.filter(row=>row.status===status).length;
@@ -160,7 +163,9 @@ $("#export-activity-report")?.addEventListener("click",()=>{
 
 let activityLogRows=[];
 function renderActivityLog(){
- const box=$("#admin-activity-log"),search=($("#activity-log-search")?.value||"").trim().toLowerCase(),action=$("#activity-log-action")?.value||"all";
+ const box=$("#admin-activity-log");
+ const search=($("#activity-log-search")?.value||"").trim().toLowerCase();
+ const action=$("#activity-log-action")?.value||"all";
  if(!box)return;
  const rows=activityLogRows.filter(row=>{
   if(action!=="all"&&row.action!==action)return false;
@@ -169,8 +174,12 @@ function renderActivityLog(){
  });
  $("#activity-log-count").textContent="Showing "+rows.length+" of "+activityLogRows.length+" recent actions";
  box.replaceChildren();
- if(!activityLogRows.length){const empty=document.createElement("p");empty.className="status";empty.textContent="No admin activity has been recorded yet. New booking status, priority and private-note changes will appear here.";box.append(empty);return}
- if(!rows.length){const empty=document.createElement("p");empty.className="status";empty.textContent="No activity matches these filters.";box.append(empty);return}
+ if(!activityLogRows.length){
+  const empty=document.createElement("p");empty.className="status";
+  empty.textContent="No admin activity has been recorded yet. New booking status, priority and private-note changes will appear here.";
+  box.append(empty);return;
+ }
+ if(!rows.length){const empty=document.createElement("p");empty.className="status";empty.textContent="No activity matches these filters.";box.append(empty);return;}
  rows.forEach(row=>{
   const item=document.createElement("article");item.className="activity-log-item";
   const heading=document.createElement("div");heading.className="activity-log-heading";
@@ -191,7 +200,7 @@ async function loadActivityLog(){
  const box=$("#admin-activity-log");if(!box)return;
  box.textContent="Loading activity…";
  const {data,error}=await supabase.from("admin_activity_log").select("*").order("created_at",{ascending:false}).limit(100);
- if(error){box.textContent="Could not load activity log: "+error.message;$("#activity-log-count").textContent="Activity log unavailable";return}
+ if(error){box.textContent="Could not load activity log: "+error.message;$("#activity-log-count").textContent="Activity log unavailable";return;}
  activityLogRows=data||[];renderActivityLog();
 }
 
@@ -256,14 +265,7 @@ function renderEnquiries(){
    const whatsapp=document.createElement("a");whatsapp.className="contact-action";whatsapp.href="https://wa.me/"+customerPhone+"?text="+encodeURIComponent("Hello "+(item.name||"there")+", thank you for contacting Elshan Events and Media. We are following up on your "+(item.service||"event")+" enquiry.");whatsapp.target="_blank";whatsapp.rel="noopener noreferrer";whatsapp.textContent="WhatsApp customer";actions.append(whatsapp);
   }
   if(item.email){
-   const email=document.createElement("a");email.className="contact-action";email.href="mailto:"+encodeURIComponent(item.email)+"?subject="+encodeURIComponent("Following up on your Elshan Events enquiry")+"&body="+encodeURIComponent("Hello "+(item.name||"there")+",
-
-Thank you for contacting Elshan Events and Media. We are following up on your enquiry for "+(item.service||"our services")+".
-
-Please let us know a convenient time to discuss your event requirements.
-
-Kind regards,
-Elshan Events and Media");email.textContent="Email customer";actions.append(email);
+   const email=document.createElement("a");email.className="contact-action";email.href="mailto:"+encodeURIComponent(item.email)+"?subject="+encodeURIComponent("Following up on your Elshan Events enquiry")+"&body="+encodeURIComponent("Hello "+(item.name||"there")+",\\n\\nThank you for contacting Elshan Events and Media. We are following up on your enquiry for "+(item.service||"our services")+".\\n\\nPlease let us know a convenient time to discuss your event requirements.\\n\\nKind regards,\\nElshan Events and Media");email.textContent="Email customer";actions.append(email);
   }
   const copy=document.createElement("button");copy.type="button";copy.className="contact-action copy-action";copy.textContent="Copy booking summary";
   copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(summary);copy.textContent="Summary copied";setTimeout(()=>copy.textContent="Copy booking summary",1800)}catch{alert("Copy is unavailable in this browser. You can still review the booking details above.")}});
