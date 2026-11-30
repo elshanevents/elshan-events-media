@@ -193,3 +193,20 @@ body:has(.login:not([hidden])) footer{color:rgba(225,236,249,.65);margin:20px 0 
 .review-admin-actions button.secondary{border:1px solid var(--line);background:#f5f7fa;color:#344256}
 @media(max-width:700px){.review-admin-list{grid-template-columns:1fr}}
 
+
+/* Customer loyalty and referral rewards */
+.referral-stats{grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0}
+.referral-stats article{border-radius:10px}
+.referral-stats strong{display:block;font-size:25px;margin-top:5px}
+.referral-admin-list{display:grid;gap:13px}
+.referral-admin-card{padding:18px;border:1px solid var(--line);border-radius:11px;background:#fff}
+.referral-admin-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.referral-admin-heading strong{font-size:14px}
+.referral-code-pill{padding:5px 9px;border-radius:20px;background:#eef4fc;color:var(--blue);font-size:10px;font-weight:800;letter-spacing:1px}
+.referral-admin-card>p{margin:9px 0 14px;color:var(--muted);font-size:11px;line-height:1.6}
+.referral-reward-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.referral-reward-item{display:grid;gap:7px;padding:13px;background:#f8fafd;border:1px solid #e8edf4;border-radius:8px}
+.referral-reward-item>span{font-size:12px;font-weight:800}
+.referral-reward-item small{font-size:9px;font-weight:800;letter-spacing:1px;color:#a45413}
+.referral-reward-item button{justify-self:start;padding:8px 11px;font-size:10px}
+@media(max-width:650px){.referral-stats{grid-template-columns:1fr 1fr}.referral-reward-actions{grid-template-columns:1fr}.referral-admin-heading{align-items:flex-start;flex-direction:column}}
