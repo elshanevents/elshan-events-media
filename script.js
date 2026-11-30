@@ -135,57 +135,57 @@ function initPortfolio() {
   const grid = document.querySelector(".gallery-grid");
   const filters = document.querySelector("#portfolio-filters");
   if (!grid || !filters) return;
-  const staticTiles = [...grid.querySelectorAll(".gallery-tile")];
-  staticTiles.forEach(tile => {
+  const sliderControls = document.querySelector(".portfolio-slider-controls");
+  const counter = sliderControls?.querySelector("span");
+  let selectedCategory = "all";
+  let currentIndex = 0;
+  let galleryPaused = false;
+  const tiles = () => [...grid.querySelectorAll(".gallery-tile")];
+  tiles().forEach(tile => {
     const label = tile.querySelector("figcaption")?.textContent || "";
     const alt = tile.querySelector("img")?.alt || "";
-    tile.dataset.category = portfolioCategory(label + " " + alt);
+    tile.dataset.category = tile.dataset.category || portfolioCategory(label + " " + alt);
     const image = tile.querySelector("img");
     if (image) { image.tabIndex = 0; image.setAttribute("role", "button"); image.setAttribute("aria-label", "View " + label); }
   });
-  const sliderControls = document.querySelector(".portfolio-slider-controls");
+  function matchingTiles() {
+    return tiles().filter(tile => selectedCategory === "all" || tile.dataset.category === selectedCategory);
+  }
+  function showSlide(index, direction = 1) {
+    const available = matchingTiles();
+    if (!available.length) {
+      tiles().forEach(tile => { tile.hidden = true; tile.classList.remove("is-active"); });
+      if (counter) counter.textContent = "No photos in this category yet";
+      return;
+    }
+    currentIndex = (index + available.length) % available.length;
+    tiles().forEach(tile => {
+      const active = tile === available[currentIndex];
+      tile.hidden = !active;
+      tile.classList.toggle("is-active", active);
+      if (active) {
+        tile.style.setProperty("--slide-direction", direction < 0 ? "-1" : "1");
+        const image = tile.querySelector("img");
+        if (image) image.loading = "eager";
+      }
+    });
+    if (counter) counter.textContent = (currentIndex + 1) + " / " + available.length;
+  }
+  function moveSlide(direction) { showSlide(currentIndex + direction, direction); }
   sliderControls?.addEventListener("click", event => {
     const button = event.target.closest("[data-gallery-direction]");
-    if (!button) return;
-    const firstVisible = [...grid.querySelectorAll(".gallery-tile")].find(tile => !tile.hidden);
-    const distance = firstVisible ? firstVisible.getBoundingClientRect().width + 18 : grid.clientWidth * 0.8;
-    grid.scrollBy({ left: Number(button.dataset.galleryDirection) * distance, behavior: "smooth" });
-  });
-  let galleryPaused = false;
-  const galleryAutoSlide = window.setInterval(() => {
-    if (galleryPaused || document.hidden || document.querySelector("#portfolio-lightbox")?.open) return;
-    const visibleTiles = [...grid.querySelectorAll(".gallery-tile")].filter(tile => !tile.hidden);
-    if (visibleTiles.length < 2) return;
-    const first = visibleTiles[0];
-    const step = first.getBoundingClientRect().width + 18;
-    const maxScroll = grid.scrollWidth - grid.clientWidth;
-    if (grid.scrollLeft >= maxScroll - 8) {
-      grid.scrollTo({ left: 0, behavior: "smooth" });
-    } else {
-      grid.scrollBy({ left: step, behavior: "smooth" });
-    }
-  }, 4800);
-  [grid, sliderControls].filter(Boolean).forEach(element => {
-    element.addEventListener("mouseenter", () => { galleryPaused = true; });
-    element.addEventListener("mouseleave", () => { galleryPaused = false; });
-    element.addEventListener("focusin", () => { galleryPaused = true; });
-    element.addEventListener("focusout", () => { galleryPaused = false; });
-    element.addEventListener("touchstart", () => { galleryPaused = true; }, { passive: true });
-    element.addEventListener("touchend", () => { window.setTimeout(() => { galleryPaused = false; }, 3500); }, { passive: true });
+    if (button) moveSlide(Number(button.dataset.galleryDirection));
   });
   filters.addEventListener("click", event => {
     const button = event.target.closest("[data-filter]");
     if (!button) return;
-    const selected = button.dataset.filter;
-    grid.scrollTo({ left: 0, behavior: "smooth" });
+    selectedCategory = button.dataset.filter;
     filters.querySelectorAll(".portfolio-filter").forEach(item => {
       const active = item === button;
       item.classList.toggle("active", active);
       item.setAttribute("aria-pressed", String(active));
     });
-    grid.querySelectorAll(".gallery-tile").forEach(tile => {
-      tile.hidden = selected !== "all" && tile.dataset.category !== selected;
-    });
+    showSlide(0, 1);
   });
   const dialog = setupPortfolioLightbox();
   function openImage(image) {
@@ -204,6 +204,28 @@ function initPortfolio() {
     const image = event.target.closest(".gallery-tile img");
     if (image && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); openImage(image); }
   });
+  const pause = () => { galleryPaused = true; };
+  const resume = () => { galleryPaused = false; };
+  [grid, sliderControls].filter(Boolean).forEach(element => {
+    element.addEventListener("mouseenter", pause);
+    element.addEventListener("mouseleave", resume);
+    element.addEventListener("focusin", pause);
+    element.addEventListener("focusout", resume);
+    element.addEventListener("touchstart", pause, { passive: true });
+    element.addEventListener("touchend", () => window.setTimeout(resume, 3000), { passive: true });
+  });
+  let touchStartX = null;
+  grid.addEventListener("touchstart", event => { touchStartX = event.changedTouches[0]?.clientX ?? null; }, { passive: true });
+  grid.addEventListener("touchend", event => {
+    if (touchStartX === null) return;
+    const delta = event.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(delta) > 45) moveSlide(delta < 0 ? 1 : -1);
+    touchStartX = null;
+  }, { passive: true });
+  showSlide(0);
+  window.setInterval(() => {
+    if (!galleryPaused && !document.hidden && !dialog?.open) moveSlide(1);
+  }, 4800);
 }
 async function loadGallery() {
   const grid = document.querySelector(".gallery-grid");
