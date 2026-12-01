@@ -687,3 +687,24 @@ body{background:#fff;color:var(--ink);-webkit-font-smoothing:antialiased}
   .gallery-tile{animation:none!important}
   .gallery-tile img{transition:none!important}
 }
+
+/* Gentle scroll-into-view reveal animations */
+.scroll-reveal{
+  opacity:0;
+  transform:translate3d(0,28px,0);
+  transition:opacity .72s ease,transform .72s cubic-bezier(.2,.7,.25,1);
+  transition-delay:var(--reveal-delay,0ms);
+  will-change:opacity,transform;
+}
+.scroll-reveal.reveal-from-left{transform:translate3d(-34px,8px,0)}
+.scroll-reveal.reveal-from-right{transform:translate3d(34px,8px,0)}
+.scroll-reveal.is-visible{
+  opacity:1;
+  transform:translate3d(0,0,0);
+  will-change:auto;
+}
+@media(prefers-reduced-motion:reduce){
+  .scroll-reveal,.scroll-reveal.reveal-from-left,.scroll-reveal.reveal-from-right{
+    opacity:1!important;transform:none!important;transition:none!important
+  }
+}
