@@ -833,3 +833,58 @@ reviewForm?.addEventListener("submit", async event => {
   }
 });
 
+/* Reveal section content as visitors scroll down the page.
+   Also watches dynamically loaded gallery, team and review cards. */
+function initScrollReveals() {
+  const selector = [
+    "section .section-heading",
+    "section h2",
+    "section h3",
+    "section .hero-copy",
+    "section > .container > p",
+    "section .intro-copy",
+    "section .service-card",
+    "section .why-card",
+    "section .gallery-tile",
+    "section .pricing-card",
+    "section .team-card",
+    "section .testimonial-card",
+    "section .customer-review-card",
+    "section .contact-method",
+    "section .booking-form",
+    "section .feature-band-content",
+    "section .identity-feature"
+  ].join(",");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reducedMotion || !("IntersectionObserver" in window)) return;
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("is-visible");
+      observer.unobserve(entry.target);
+    });
+  }, {threshold:0.12,rootMargin:"0px 0px -45px 0px"});
+  const seen = new WeakSet();
+  function observeWithin(root) {
+    if (!(root instanceof Element || root instanceof Document)) return;
+    const candidates = [];
+    if (root instanceof Element && root.matches(selector)) candidates.push(root);
+    candidates.push(...root.querySelectorAll(selector));
+    candidates.forEach((element,index) => {
+      if (seen.has(element)) return;
+      seen.add(element);
+      element.classList.add("scroll-reveal");
+      if (element.matches("h2, .section-heading")) element.classList.add("reveal-from-left");
+      element.style.setProperty("--reveal-delay", Math.min(index % 5, 4) * 85 + "ms");
+      observer.observe(element);
+    });
+  }
+  observeWithin(document);
+  const mutations = new MutationObserver(records => {
+    records.forEach(record => record.addedNodes.forEach(node => {
+      if (node.nodeType === Node.ELEMENT_NODE) observeWithin(node);
+    }));
+  });
+  mutations.observe(document.body,{childList:true,subtree:true});
+}
+initScrollReveals();
