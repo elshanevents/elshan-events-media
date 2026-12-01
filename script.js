@@ -162,13 +162,16 @@ function initPortfolio() {
     }
     currentIndex = (index + available.length) % available.length;
     tiles().forEach(tile => {
-      const active = tile === available[currentIndex];
-      tile.hidden = !active;
-      tile.classList.toggle("is-active", active);
-      if (active) {
+      const position = available.indexOf(tile);
+      const visible = position !== -1;
+      tile.hidden = !visible;
+      tile.classList.toggle("is-active", visible && position === currentIndex);
+      if (visible) {
+        const relativePosition = (position - currentIndex + available.length) % available.length;
+        tile.style.order = String(relativePosition);
         tile.style.setProperty("--slide-direction", direction < 0 ? "-1" : "1");
         const image = tile.querySelector("img");
-        if (image) image.loading = "eager";
+        if (image && relativePosition < 3) image.loading = "eager";
       }
     });
     if (counter) counter.textContent = (currentIndex + 1) + " / " + available.length;
