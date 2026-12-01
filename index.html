@@ -270,4 +270,53 @@
 
 </main>
 <footer class="site-footer"><a class="footer-logo" href="#home"><img src="logo.svg?v=20261130-official" alt="Elshan Events and Media"></a><p>“Creating Memories, Inspiring Excellence.”</p><div class="footer-links"><a href="#services">Services</a><a href="#gallery">Gallery</a><a href="#faq">FAQs</a><a href="#book">Book Us</a><a href="#contact-us">Contact Us</a><a href="admin.html" rel="nofollow">Admin Login</a></div><small>© <span id="year"></span> Elshan Events and Media. All rights reserved.</small><p class="developer-credit">Website designed &amp; developed by <strong>Eugene Media graphix</strong><span> · </span><a href="tel:+254757783275">0757783275</a><span> · </span><a href="mailto:eugeneaswani6@gmail.com">eugeneaswani6@gmail.com</a></p></footer>
+
+<script>
+(function(){
+  function startElshanScrollMotion(){
+    if(!("IntersectionObserver" in window)) return;
+    var targets=document.querySelectorAll(
+      ".section h2, .section h3, .section .section-heading p, .section p, " +
+      ".service-card, .why-card, .pricing-card, .gallery-tile, .team-card, " +
+      ".testimonial-card, .customer-review-card, .contact-method, .booking-form, " +
+      ".feature-band h2, .feature-band p, .identity-feature"
+    );
+    if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+      targets.forEach(function(el){el.classList.add("is-visible");});
+      return;
+    }
+    var observer=new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    },{threshold:0.08,rootMargin:"0px 0px -30px 0px"});
+    var index=0;
+    function watch(root){
+      if(!root || !root.querySelectorAll) return;
+      var found=[];
+      if(root.matches && root.matches(".section h2, .section h3, .section p, .service-card, .why-card, .pricing-card, .gallery-tile, .team-card, .testimonial-card, .customer-review-card, .contact-method, .booking-form, .feature-band h2, .feature-band p, .identity-feature")) found.push(root);
+      found=found.concat(Array.prototype.slice.call(root.querySelectorAll(".section h2, .section h3, .section p, .service-card, .why-card, .pricing-card, .gallery-tile, .team-card, .testimonial-card, .customer-review-card, .contact-method, .booking-form, .feature-band h2, .feature-band p, .identity-feature")));
+      found.forEach(function(el){
+        if(el.dataset.scrollMotionReady) return;
+        el.dataset.scrollMotionReady="1";
+        el.classList.add("scroll-reveal");
+        el.style.setProperty("--reveal-delay",(index++%4)*90+"ms");
+        observer.observe(el);
+      });
+    }
+    watch(document);
+    new MutationObserver(function(records){
+      records.forEach(function(record){
+        record.addedNodes.forEach(function(node){if(node.nodeType===1) watch(node);});
+      });
+    }).observe(document.body,{childList:true,subtree:true});
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",startElshanScrollMotion);
+  else startElshanScrollMotion();
+})();
+</script>
+
 </body></html>
