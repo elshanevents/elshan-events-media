@@ -1,0 +1,10 @@
+# Environment files and local secrets
+.env
+.env.*
+!.env.example
+!.env.template
+
+# Local tooling and dependencies
+node_modules/
+.DS_Store
+*.log
