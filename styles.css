@@ -958,3 +958,39 @@ body.christmas-welcome-active .christmas-welcome{display:flex}
  .christmas-welcome:before,.christmas-welcome:after{animation:none!important}
  .christmas-welcome-message,.christmas-welcome-enter{transition:none!important}
 }
+
+
+/* Use the supplied richly decorated tree artwork in the Christmas welcome */
+.christmas-welcome{
+  background:radial-gradient(ellipse at 50% 35%,#ffffff 0%,#f7f8fb 58%,#edf3f8 100%);
+  color:#142a40;
+}
+.christmas-welcome:before,.christmas-welcome:after{
+  background-image:radial-gradient(circle,#e7b75d 0 1px,transparent 1.8px),radial-gradient(circle,#ffffff 0 1.2px,transparent 2px);
+  opacity:.6;
+}
+.christmas-welcome:after{opacity:.4}
+.christmas-welcome-kicker{color:#b97726}
+.christmas-tree-art{
+  width:min(68vw,370px);
+  height:clamp(245px,45vh,420px);
+  margin:0 auto -2px;
+  filter:drop-shadow(0 12px 18px rgba(20,43,70,.12));
+}
+.christmas-tree-art img{display:block;width:100%;height:100%;object-fit:contain;object-position:center}
+.christmas-welcome-message{color:#123b60}
+.christmas-welcome-brand{color:#536578}
+.christmas-welcome-signoff{color:#617487}
+.christmas-welcome-enter{
+  border:0;
+  background:linear-gradient(110deg,#0877d8 0%,#f45b0b 100%);
+  box-shadow:0 8px 24px rgba(8,119,216,.18);
+}
+.christmas-welcome-enter:hover{box-shadow:0 12px 30px rgba(8,119,216,.24)}
+@media(max-width:560px){
+ .christmas-tree-art{width:min(72vw,320px);height:clamp(230px,43vh,340px)}
+ .christmas-welcome-content{gap:7px}
+}
+@media(max-height:650px){
+ .christmas-tree-art{height:36vh;min-height:190px}
+}
