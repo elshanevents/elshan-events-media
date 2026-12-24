@@ -18,7 +18,7 @@
 <link rel="icon" type="image/png" sizes="128x128" href="favicon.png"><link rel="shortcut icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"><meta name="apple-mobile-web-app-title" content="Elshan Events">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261224-christmas-refined2"><script type="module" src="script.js?v=20261130-band-entertainment1">20261130-referrals3"></script>
+<link rel="stylesheet" href="styles.css?v=20261224-christmas-welcome1"><script type="module" src="script.js?v=20261130-band-entertainment1">20261130-referrals3"></script>
 
 <script type="application/ld+json">
 {
@@ -59,6 +59,75 @@
 </script>
 </head>
 <body>
+<div class="christmas-welcome" id="christmas-welcome" aria-label="Elshan Christmas welcome" aria-hidden="true">
+  <div class="christmas-welcome-sky" aria-hidden="true"><span>✦</span><span>✧</span><span>✦</span><span>✧</span><span>·</span><span>✦</span><span>·</span><span>✧</span><span>✦</span><span>·</span><span>✧</span><span>✦</span></div>
+  <div class="christmas-welcome-content">
+    <p class="christmas-welcome-kicker">ELSHAN EVENTS AND MEDIA PRESENTS</p>
+    <div class="christmas-tree-art" aria-hidden="true">
+      <svg viewBox="0 0 320 390" role="img">
+        <defs>
+          <linearGradient id="treeGreen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#218b68"/><stop offset="1" stop-color="#064b42"/></linearGradient>
+          <linearGradient id="treeGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b4"/><stop offset="1" stop-color="#d99a37"/></linearGradient>
+          <filter id="treeGlow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <path d="M160 10l13 27 30 4-22 21 6 30-27-15-27 15 6-30-22-21 30-4z" fill="url(#treeGold)" filter="url(#treeGlow)"/>
+        <path d="M160 48L88 150h39L62 222h54L42 302h236l-74-80h54l-65-72h39z" fill="url(#treeGreen)" stroke="#b4d7a9" stroke-opacity=".22" stroke-width="2"/>
+        <path d="M146 298h28v56h-28z" fill="#8d512e"/>
+        <path d="M94 149q66 31 132 0M72 221q88 38 176 0M54 296q106 40 212 0" fill="none" stroke="#d8a94e" stroke-width="5" stroke-linecap="round"/>
+        <g fill="url(#treeGold)" filter="url(#treeGlow)"><circle cx="160" cy="111" r="6"/><circle cx="121" cy="171" r="5"/><circle cx="198" cy="183" r="6"/><circle cx="91" cy="241" r="6"/><circle cx="160" cy="225" r="5"/><circle cx="230" cy="250" r="6"/><circle cx="129" cy="276" r="5"/><circle cx="190" cy="290" r="5"/></g>
+        <g fill="#e94b45" stroke="#ffd98b" stroke-width="2"><circle cx="184" cy="132" r="8"/><circle cx="147" cy="195" r="8"/><circle cx="215" cy="222" r="8"/><circle cx="108" cy="269" r="8"/></g>
+        <g fill="#f7f0d4"><circle cx="142" cy="138" r="3"/><circle cx="179" cy="166" r="3"/><circle cx="112" cy="220" r="3"/><circle cx="187" cy="254" r="3"/><circle cx="151" cy="263" r="3"/></g>
+        <path d="M112 354h96" stroke="#d9a34c" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <p class="christmas-welcome-message" id="christmas-welcome-message" aria-live="polite">Merry Christmas! May your days sparkle with joy.</p>
+    <p class="christmas-welcome-brand">Wishing you beautiful moments and lasting memories.</p>
+    <button class="christmas-welcome-enter" id="christmas-welcome-enter" type="button">ENTER WEBSITE <span aria-hidden="true">→</span></button>
+    <p class="christmas-welcome-signoff">With love, Elshan Events and Media</p>
+  </div>
+</div>
+<script>
+(() => {
+  const screen = document.getElementById('christmas-welcome');
+  const enter = document.getElementById('christmas-welcome-enter');
+  const message = document.getElementById('christmas-welcome-message');
+  if (!screen || !enter || !message) return;
+  const expires = new Date('2027-01-07T00:00:00+03:00');
+  const key = 'elshan-christmas-welcome-seen-2026';
+  let alreadySeen = false;
+  try { alreadySeen = sessionStorage.getItem(key) === 'yes'; } catch (_) {}
+  if (new Date() >= expires || alreadySeen) return;
+  screen.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('christmas-welcome-active');
+  const greetings = [
+    'Merry Christmas! May your days sparkle with joy.',
+    'May your home be filled with love, peace and laughter.',
+    'Wishing you a season of beautiful moments and warm memories.',
+    'Celebrate the magic of togetherness this Christmas.',
+    'May the New Year bring fresh hope and wonderful beginnings.',
+    'Season’s greetings from all of us at Elshan!'
+  ];
+  let last = 0;
+  const rotate = () => {
+    let next = Math.floor(Math.random() * greetings.length);
+    if (greetings.length > 1 && next === last) next = (next + 1) % greetings.length;
+    last = next;
+    message.classList.add('is-changing');
+    window.setTimeout(() => { message.textContent = greetings[next]; message.classList.remove('is-changing'); }, 220);
+  };
+  rotate();
+  const rotation = window.setInterval(rotate, 4200);
+  const leave = () => {
+    try { sessionStorage.setItem(key, 'yes'); } catch (_) {}
+    window.clearInterval(rotation);
+    screen.classList.add('is-leaving');
+    document.body.classList.remove('christmas-welcome-active');
+    screen.setAttribute('aria-hidden', 'true');
+    window.setTimeout(() => screen.remove(), 550);
+  };
+  enter.addEventListener('click', leave);
+})();
+</script>
 <header class="site-header"><a class="brand" href="#home" aria-label="Elshan Events and Media home"><img src="logo.svg?v=20261224-home-refresh" alt="Elshan Events and Media logo"></a>
 <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-navigation"><span></span><span></span><span></span></button>
 <nav class="main-nav" id="primary-navigation" aria-label="Main navigation"><a href="#home">Home</a><a href="#about">About</a><a href="#services">Services</a><a href="#packages">Packages</a><a href="#gallery">Gallery</a><a href="#video-showcase">Videos</a><a href="#team">Our Team</a><a href="#contact-us">Contact</a><details class="nav-more"><summary>More <span aria-hidden="true">⌄</span></summary><div class="nav-more-menu"><a href="#why-us">Why Choose Us</a><a href="#experiences">Experiences</a><a href="#customer-reviews">Reviews</a><a href="#faq">FAQs</a><a href="#budget-calculator">Budget Calculator</a><a href="#availability">Check Date</a><a href="#event-countdown">Countdown</a><a href="#booking-tracker">Track Booking</a><a href="admin.html" class="admin-nav" rel="nofollow">Admin Login</a></div></details><a class="nav-cta" href="#book">Get a Quote <span aria-hidden="true">↗</span></a></nav></header>
