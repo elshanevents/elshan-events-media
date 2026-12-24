@@ -960,37 +960,71 @@ body.christmas-welcome-active .christmas-welcome{display:flex}
 }
 
 
-/* Use the supplied richly decorated tree artwork in the Christmas welcome */
+
+/* Refined mobile-first Christmas welcome */
 .christmas-welcome{
-  background:radial-gradient(ellipse at 50% 35%,#ffffff 0%,#f7f8fb 58%,#edf3f8 100%);
-  color:#142a40;
+  padding:clamp(12px,3vh,28px) 18px;
+  color:#17334a;
+  background:
+    radial-gradient(ellipse at 50% 38%,rgba(255,255,255,.98) 0%,rgba(255,250,240,.96) 58%,#edf3f7 100%);
 }
 .christmas-welcome:before,.christmas-welcome:after{
-  background-image:radial-gradient(circle,#e7b75d 0 1px,transparent 1.8px),radial-gradient(circle,#ffffff 0 1.2px,transparent 2px);
-  opacity:.6;
+  background-image:radial-gradient(circle,#e5b64e 0 1px,transparent 1.8px),radial-gradient(circle,#8eb7c9 0 1px,transparent 2px);
+  opacity:.38;
 }
-.christmas-welcome:after{opacity:.4}
-.christmas-welcome-kicker{color:#b97726}
+.christmas-welcome:after{opacity:.2}
+.christmas-welcome-sky{display:none}
+.christmas-welcome-content{
+  width:min(100%,520px);
+  max-height:100%;
+  gap:clamp(5px,1.3vh,12px);
+  justify-content:center;
+}
+.christmas-welcome-kicker{color:#a66b22;font-size:10px;letter-spacing:2.8px}
 .christmas-tree-art{
-  width:min(68vw,370px);
-  height:clamp(245px,45vh,420px);
-  margin:0 auto -2px;
-  filter:drop-shadow(0 12px 18px rgba(20,43,70,.12));
+  width:min(76vw,350px);
+  height:min(52vh,470px);
+  min-height:260px;
+  margin:-2px auto 0;
+  display:grid;
+  place-items:center;
+  filter:drop-shadow(0 12px 16px rgba(19,55,65,.14));
 }
-.christmas-tree-art img{display:block;width:100%;height:100%;object-fit:contain;object-position:center}
-.christmas-welcome-message{color:#123b60}
-.christmas-welcome-brand{color:#536578}
-.christmas-welcome-signoff{color:#617487}
+.christmas-tree-art svg{display:block;width:100%;height:100%;overflow:visible}
+.christmas-welcome-message{
+  min-height:54px;
+  max-width:460px;
+  color:#123b60;
+  font:700 clamp(21px,5vw,29px)/1.25 var(--serif);
+}
+.christmas-welcome-brand{color:#536879;font-size:12px;line-height:1.5}
 .christmas-welcome-enter{
+  margin-top:8px;
+  min-width:220px;
+  min-height:50px;
   border:0;
   background:linear-gradient(110deg,#0877d8 0%,#f45b0b 100%);
-  box-shadow:0 8px 24px rgba(8,119,216,.18);
+  box-shadow:0 9px 24px rgba(8,90,145,.2);
 }
-.christmas-welcome-enter:hover{box-shadow:0 12px 30px rgba(8,119,216,.24)}
+.christmas-welcome-signoff{color:#617487;font-size:10px}
+.christmas-welcome.is-leaving{opacity:0;transition:opacity .45s ease}
 @media(max-width:560px){
- .christmas-tree-art{width:min(72vw,320px);height:clamp(230px,43vh,340px)}
+ .christmas-welcome{padding:14px 16px}
  .christmas-welcome-content{gap:7px}
+ .christmas-welcome-kicker{font-size:9px;letter-spacing:2px}
+ .christmas-tree-art{width:min(82vw,330px);height:45vh;min-height:245px}
+ .christmas-welcome-message{min-height:54px;font-size:22px}
+ .christmas-welcome-brand{font-size:11px}
+ .christmas-welcome-enter{width:min(100%,250px);min-height:50px}
 }
 @media(max-height:650px){
- .christmas-tree-art{height:36vh;min-height:190px}
+ .christmas-welcome{padding:8px 14px}
+ .christmas-welcome-content{gap:4px}
+ .christmas-tree-art{height:38vh;min-height:190px}
+ .christmas-welcome-message{min-height:42px;font-size:19px}
+ .christmas-welcome-enter{margin-top:4px;min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){
+ .christmas-welcome:before,.christmas-welcome:after{animation:none!important}
+ .christmas-welcome-message,.christmas-welcome-enter{transition:none!important}
 }
