@@ -869,3 +869,52 @@ body{background:#fff;color:var(--ink);-webkit-font-smoothing:antialiased}
 @media(prefers-reduced-motion:reduce){
  .christmas-greeting:before,.christmas-greeting:after,.christmas-greeting-sparkle{animation:none!important}
 }
+
+
+/* Christmas greeting refinement: calmer, cleaner and mobile-first */
+.christmas-greeting{
+  min-height:64px;
+  gap:5px 18px;
+  padding:10px 52px 10px 24px;
+  background:linear-gradient(105deg,#103657 0%,#0877d8 58%,#9e3035 100%);
+  border-bottom:2px solid #f45b0b;
+}
+.christmas-greeting:before{
+  content:"✦";
+  position:absolute;
+  z-index:0;
+  left:22px;
+  top:50%;
+  transform:translateY(-50%);
+  color:#ffd58c;
+  font-size:17px;
+  opacity:.9;
+  pointer-events:none;
+}
+.christmas-greeting:after{content:none}
+.christmas-greeting p{font-size:12px;line-height:1.5;letter-spacing:.1px}
+.christmas-greeting p strong{font-size:14px;color:#ffe2ad}
+.christmas-greeting-brand{font-size:10px;letter-spacing:.35px}
+.christmas-greeting-sparkle{display:none}
+.christmas-greeting-close{
+  right:16px;width:27px;height:27px;
+  border-color:#ffffff75;background:#ffffff10;
+  font-size:19px;
+}
+@media(max-width:560px){
+  .christmas-greeting{
+    min-height:76px;
+    flex-direction:column;
+    justify-content:center;
+    gap:2px;
+    padding:9px 42px 9px 36px;
+  }
+  .christmas-greeting:before{left:13px;font-size:15px}
+  .christmas-greeting p{font-size:10.5px;line-height:1.45}
+  .christmas-greeting p strong{display:block;font-size:13px;letter-spacing:.3px}
+  .christmas-greeting-brand{font-size:9px;letter-spacing:.25px}
+  .christmas-greeting-close{right:9px}
+}
+@media(prefers-reduced-motion:reduce){
+  .christmas-greeting:before{animation:none!important}
+}
