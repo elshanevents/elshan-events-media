@@ -832,3 +832,40 @@ body{background:#fff;color:var(--ink);-webkit-font-smoothing:antialiased}
  html{scroll-behavior:auto}
  *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Temporary Christmas 2026 greeting — automatically expires 7 January 2027 */
+.christmas-greeting{
+  position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;
+  flex-wrap:wrap;gap:8px 14px;min-height:54px;padding:12px 52px 12px 24px;overflow:hidden;
+  color:#fff;background:linear-gradient(105deg,#102b49 0%,#0877d8 52%,#a92d28 100%);
+  text-align:center;border-bottom:2px solid var(--orange);
+}
+.christmas-greeting:before,.christmas-greeting:after{
+  content:"";position:absolute;inset:-50% -10%;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(circle,rgba(255,255,255,.95) 0 1px,transparent 1.8px),
+    radial-gradient(circle,rgba(255,190,92,.95) 0 1.3px,transparent 2px),
+    radial-gradient(circle,rgba(255,255,255,.7) 0 .8px,transparent 1.6px);
+  background-size:53px 47px,79px 61px,37px 67px;background-position:0 0,21px 13px,8px 31px;
+  opacity:.5;animation:elshanChristmasGlitter 5s linear infinite;
+}
+.christmas-greeting:after{opacity:.3;filter:blur(.5px);animation-duration:8s;animation-direction:reverse}
+.christmas-greeting p{position:relative;margin:0;font-size:12px;line-height:1.6;letter-spacing:.2px}
+.christmas-greeting p strong{color:#ffe0a3;font-size:14px;letter-spacing:.5px}
+.christmas-greeting-brand{position:relative;color:#fff;font-size:10px;font-weight:700;letter-spacing:.5px}
+.christmas-greeting-sparkle{position:relative;color:#ffe0a3;letter-spacing:7px;font-size:15px;animation:elshanChristmasTwinkle 2.4s ease-in-out infinite}
+.christmas-greeting-close{position:absolute;right:15px;top:50%;transform:translateY(-50%);width:28px;height:28px;border:1px solid #ffffff65;border-radius:50%;background:#ffffff12;color:#fff;font-size:20px;line-height:1;cursor:pointer}
+.christmas-greeting-close:hover{background:#ffffff30}
+@keyframes elshanChristmasGlitter{0%{transform:translate3d(0,-8px,0)}100%{transform:translate3d(18px,8px,0)}}
+@keyframes elshanChristmasTwinkle{0%,100%{opacity:.65;text-shadow:0 0 3px #fff}50%{opacity:1;text-shadow:0 0 12px #ffe0a3,0 0 20px #fff}}
+@media(max-width:560px){
+ .christmas-greeting{gap:4px 9px;padding:10px 40px 10px 12px}
+ .christmas-greeting p{font-size:10px}
+ .christmas-greeting p strong{font-size:12px}
+ .christmas-greeting-brand{font-size:9px}
+ .christmas-greeting-sparkle{font-size:12px;letter-spacing:4px}
+ .christmas-greeting-close{right:8px}
+}
+@media(prefers-reduced-motion:reduce){
+ .christmas-greeting:before,.christmas-greeting:after,.christmas-greeting-sparkle{animation:none!important}
+}
