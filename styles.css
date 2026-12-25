@@ -1380,3 +1380,146 @@ body.christmas-welcome-active .christmas-welcome{display:flex}
   .value-card,.why-card{transition:none!important}
   .value-card:hover,.why-card:hover{transform:none}
 }
+
+
+/* Team section refinement — genuine member profiles and Elshan brand */
+.team.section{
+  position:relative;
+  background:linear-gradient(145deg,#f3f8ff 0%,#fff 55%,#fff6ef 100%);
+}
+.team .section-heading{margin-bottom:30px}
+.team-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:stretch;
+  gap:22px;
+}
+.team-card{
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  overflow:hidden;
+  background:#fff;
+  border:1px solid #e3eaf2;
+  border-radius:15px;
+  box-shadow:0 10px 28px rgba(18,48,84,.065);
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+}
+.team-card:first-child{border-top:4px solid var(--orange)}
+.team-card:hover{
+  transform:translateY(-5px);
+  border-color:#cbd9e8;
+  box-shadow:0 18px 38px rgba(18,48,84,.12);
+}
+.team-portrait{
+  display:grid;
+  place-items:center;
+  height:250px;
+  overflow:hidden;
+  padding:16px;
+  background:linear-gradient(145deg,#eaf3ff 0%,#f8fbff 58%,#fff0e5 100%);
+  border-bottom:1px solid #e6edf5;
+}
+.team-portrait img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  object-position:center;
+  border-radius:9px;
+}
+.team-card-content{
+  display:flex;
+  flex:1;
+  flex-direction:column;
+  align-items:flex-start;
+  padding:20px 21px 22px;
+}
+.team-card-eyebrow{
+  display:inline-block;
+  margin-bottom:9px;
+  color:var(--orange);
+  font-size:9px;
+  font-weight:900;
+  letter-spacing:1.25px;
+}
+.team-card h3{
+  margin:0 0 7px;
+  color:#1d3550;
+  font:700 19px var(--serif);
+  line-height:1.3;
+}
+.team-position{
+  display:inline-flex;
+  align-items:center;
+  margin:0;
+  padding:7px 10px;
+  border-radius:5px;
+  background:#edf5ff;
+  color:var(--blue);
+  font-size:10px;
+  font-weight:800;
+  line-height:1.45;
+  letter-spacing:.25px;
+}
+.team-bio{
+  margin:13px 0 0;
+  color:#667486;
+  font-size:11px;
+  line-height:1.8;
+}
+.team-social-links{
+  display:flex;
+  gap:8px;
+  margin-top:auto;
+  padding-top:15px;
+}
+.team-social-links a{
+  display:grid;
+  place-items:center;
+  width:30px;
+  height:30px;
+  border:1px solid #e2eaf3;
+  border-radius:50%;
+  color:var(--blue);
+  font-size:10px;
+  font-weight:800;
+  text-decoration:none;
+}
+.team-social-links a:hover{
+  border-color:var(--orange);
+  background:#fff4ec;
+  color:#bd541c;
+}
+.team-loading{
+  grid-column:1/-1;
+  padding:22px;
+  border:1px dashed #cbd9e8;
+  border-radius:10px;
+  color:#667486;
+  text-align:center;
+}
+@media(max-width:850px){
+  .team-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .team-portrait{height:225px}
+}
+@media(max-width:560px){
+  .team.section{padding-left:5%;padding-right:5%}
+  .team-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+  .team-portrait{height:175px;padding:9px}
+  .team-card-content{padding:14px 13px 16px}
+  .team-card h3{font-size:15px}
+  .team-card-eyebrow{font-size:8px;letter-spacing:.8px}
+  .team-position{padding:6px 7px;font-size:9px}
+  .team-bio{font-size:10px}
+}
+@media(max-width:360px){
+  .team-grid{grid-template-columns:1fr}
+  .team-portrait{height:220px}
+  .team-card-content{padding:18px}
+  .team-card h3{font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){
+  .team-card{transition:none!important}
+  .team-card:hover{transform:none}
+}

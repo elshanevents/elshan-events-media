@@ -42,7 +42,7 @@ async function loadTeam() {
   }
   // Always place the Managing Director first, regardless of display_order.
   data.sort((a, b) => {
-    const isDirector = (member) => /^managing\\s+director$/i.test(String(member.position || "").trim());
+    const isDirector = (member) => /^managing\s+director$/i.test(String(member.position || "").trim());
     const priority = Number(isDirector(b)) - Number(isDirector(a));
     return priority || (Number(a.display_order) - Number(b.display_order));
   });
@@ -69,8 +69,9 @@ async function loadTeam() {
     position.textContent = member.position;
     const bio = document.createElement("p");
     bio.className = "team-bio";
-    bio.textContent = member.bio || "Helping bring thoughtful events, hospitality and creative experiences to life.";
-    content.append(eyebrow, name, position, bio);
+    bio.textContent = member.bio || "";
+    content.append(eyebrow, name, position);
+    if (member.bio) content.append(bio);
     const socials = [
       ["facebook_url", "Facebook", "f"],
       ["instagram_url", "Instagram", "ig"],
