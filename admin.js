@@ -232,7 +232,7 @@ function renderEnquiries(){
  if(!allEnquiries.length){box.textContent="No enquiries received yet.";return}
  if(!data.length){box.textContent="No enquiries match these filters.";return}
  data.forEach(item=>{
-  const article=document.createElement("article");article.className="enquiry";
+  const article=document.createElement("article");article.className="enquiry";article.dataset.priority=item.priority||"normal";
   const title=document.createElement("h3");title.textContent=(item.name||"Customer")+" · "+(item.service||"Service not specified");
   const details=document.createElement("p");details.textContent=[item.email,item.phone,item.event_date?"Event date: "+item.event_date:null,item.event_location?"Location: "+item.event_location:null,item.guest_count?"Guests: "+item.guest_count:null,item.tracking_code?"Tracking code: "+item.tracking_code:null,item.message].filter(Boolean).join(" · ");
   const meta=document.createElement("div");meta.className="enquiry-meta";
@@ -250,7 +250,7 @@ function renderEnquiries(){
   const priorityWrap=document.createElement("label");priorityWrap.className="enquiry-priority-label";priorityWrap.textContent="Priority";
   const priority=document.createElement("select");priority.setAttribute("aria-label","Set booking priority");
   [["low","Low"],["normal","Normal"],["high","High"],["urgent","Urgent"]].forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;option.selected=(item.priority||"normal")===value;priority.append(option)});
-  priority.addEventListener("change",async()=>{const previous=item.priority||"normal";priority.disabled=true;const {error}=await supabase.from("enquiries").update({priority:priority.value}).eq("id",item.id);if(error){alert(error.message);priority.value=previous}else{item.priority=priority.value;priorityWrap.dataset.priority=priority.value;await loadActivityLog()}priority.disabled=false});
+  priority.addEventListener("change",async()=>{const previous=item.priority||"normal";priority.disabled=true;const {error}=await supabase.from("enquiries").update({priority:priority.value}).eq("id",item.id);if(error){alert(error.message);priority.value=previous}else{item.priority=priority.value;priorityWrap.dataset.priority=priority.value;article.dataset.priority=priority.value;await loadActivityLog()}priority.disabled=false});
   priorityWrap.dataset.priority=item.priority||"normal";priorityWrap.append(priority);
   const noteLabel=document.createElement("label");noteLabel.className="enquiry-note-label";noteLabel.textContent="Private staff notes (visible to admins only)";
   const note=document.createElement("textarea");note.rows=2;note.maxLength=3000;note.placeholder="Record follow-up details, client preferences or internal reminders…";note.value=item.internal_notes||"";
