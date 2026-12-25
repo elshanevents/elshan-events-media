@@ -1422,11 +1422,16 @@ body.christmas-welcome-active .christmas-welcome{display:flex}
 }
 .team-portrait img{
   display:block;
-  width:100%;
-  height:100%;
-  object-fit:contain;
+  width:174px;
+  height:174px;
+  max-width:100%;
+  aspect-ratio:1;
+  object-fit:cover;
   object-position:center;
-  border-radius:9px;
+  border:6px solid #fff;
+  border-radius:50%;
+  box-shadow:0 8px 24px rgba(18,48,84,.16);
+  background:#fff;
 }
 .team-card-content{
   display:flex;
