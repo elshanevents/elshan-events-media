@@ -40,6 +40,7 @@ $("#login-form").addEventListener("submit",async e=>{e.preventDefault();const f=
 $("#signout").addEventListener("click",async()=>{await supabase.auth.signOut();location.reload()});
 $("#refresh").addEventListener("click",loadEnquiries);
 ["#enquiry-search","#enquiry-status-filter","#enquiry-service-filter","#enquiry-date-filter","#enquiry-priority-filter"].forEach(selector=>$(selector)?.addEventListener("input",renderEnquiries));
+$("#enquiry-sort")?.addEventListener("change",renderEnquiries);
 $("#clear-enquiry-filters")?.addEventListener("click",()=>{
  $("#enquiry-search").value="";$("#enquiry-status-filter").value="all";$("#enquiry-service-filter").value="all";$("#enquiry-date-filter").value="all";$("#enquiry-priority-filter").value="all";renderEnquiries();
 });
@@ -232,6 +233,15 @@ function getFilteredEnquiries(){
 }
 function renderEnquiries(){
  const box=$("#enquiries"),data=getFilteredEnquiries();
+ const sort=$("#enquiry-sort")?.value||"newest";
+ data.sort((a,b)=>{
+  const aWaiting=["new","contacted","quoted"].includes(a.status),bWaiting=["new","contacted","quoted"].includes(b.status);
+  if(sort==="followup"){
+   if(aWaiting!==bWaiting)return aWaiting?-1:1;
+   return new Date(a.created_at)-new Date(b.created_at);
+  }
+  return sort==="oldest"?new Date(a.created_at)-new Date(b.created_at):new Date(b.created_at)-new Date(a.created_at);
+ });
  $("#enquiry-results-count").textContent="Showing "+data.length+" of "+allEnquiries.length+" enquiries";
  box.replaceChildren();
  if(!allEnquiries.length){box.textContent="No enquiries received yet.";return}
