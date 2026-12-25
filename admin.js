@@ -261,10 +261,17 @@ function renderEnquiries(){
   const select=document.createElement("select");select.setAttribute("aria-label","Update booking status for "+(item.name||"customer"));
   ["new","contacted","quoted","confirmed","completed","cancelled"].forEach(value=>{const option=document.createElement("option");option.value=value;option.textContent=value.charAt(0).toUpperCase()+value.slice(1);option.selected=item.status===value;select.append(option)});
   select.addEventListener("change",async()=>{
-   const previous=item.status;select.disabled=true;
-   const {error}=await supabase.from("enquiries").update({status:select.value}).eq("id",item.id);
+   const previous=item.status;const nextStatus=select.value;select.disabled=true;
+   const {error}=await supabase.from("enquiries").update({status:nextStatus}).eq("id",item.id);
    if(error){alert(error.message);select.value=previous}
-   else{item.status=select.value;renderDashboardAnalytics(allEnquiries);renderAdvancedReports(allEnquiries);renderEnquiries();await loadActivityLog()}
+   else{
+    item.status=nextStatus;
+    try{
+     const {error:emailError}=await supabase.functions.invoke("send-booking-email",{body:{type:"status",enquiry_id:item.id,status:nextStatus}});
+     if(emailError)console.warn("Customer status email could not be sent:",emailError.message);
+    }catch(emailError){console.warn("Customer status email could not be sent:",emailError)}
+    renderDashboardAnalytics(allEnquiries);renderAdvancedReports(allEnquiries);renderEnquiries();await loadActivityLog()
+   }
    select.disabled=false;
   });
   const staffTools=document.createElement("div");staffTools.className="enquiry-staff-tools";
