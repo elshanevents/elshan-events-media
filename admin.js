@@ -242,6 +242,12 @@ function renderEnquiries(){
   const details=document.createElement("p");details.textContent=[item.email,item.phone,item.event_date?"Event date: "+item.event_date:null,item.event_location?"Location: "+item.event_location:null,item.guest_count?"Guests: "+item.guest_count:null,item.tracking_code?"Tracking code: "+item.tracking_code:null,item.message].filter(Boolean).join(" · ");
   const meta=document.createElement("div");meta.className="enquiry-meta";
   const date=document.createElement("small");date.textContent="Received: "+new Date(item.created_at).toLocaleString();
+  if(["new","contacted","quoted"].includes(item.status)){
+   const waiting=document.createElement("small");waiting.className="enquiry-waiting-age";
+   const receivedAt=new Date(item.created_at).getTime(),ageHours=Math.max(0,Math.floor((Date.now()-receivedAt)/3600000));
+   waiting.textContent=ageHours<1?"Awaiting follow-up · less than 1 hour":ageHours<24?"Awaiting follow-up · "+ageHours+" hour"+(ageHours===1?"":"s"):"Awaiting follow-up · "+Math.floor(ageHours/24)+" day"+(Math.floor(ageHours/24)===1?"":"s");
+   meta.append(waiting);
+  }
   const select=document.createElement("select");select.setAttribute("aria-label","Update booking status for "+(item.name||"customer"));
   ["new","contacted","quoted","confirmed","completed","cancelled"].forEach(value=>{const option=document.createElement("option");option.value=value;option.textContent=value.charAt(0).toUpperCase()+value.slice(1);option.selected=item.status===value;select.append(option)});
   select.addEventListener("change",async()=>{
