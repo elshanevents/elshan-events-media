@@ -217,3 +217,10 @@ body:has(.login:not([hidden])) footer{color:rgba(225,236,249,.65);margin:20px 0 
 .admin-quick-nav a:hover,.admin-quick-nav a:focus-visible{background:var(--blue);border-color:var(--blue);color:#fff;outline:none}
 #dashboard section[id]{scroll-margin-top:76px}
 @media(max-width:650px){.admin-quick-nav{margin:8px -2px 16px;padding:10px 2px}.admin-quick-nav a{padding:9px 12px}}
+
+/* Make high-priority bookings easy to spot in the enquiry list */
+.enquiry[data-priority="urgent"]{border-left:5px solid #c62828;padding:15px 14px;background:#fff8f7;margin:8px 0;border-radius:0 8px 8px 0}
+.enquiry[data-priority="high"]{border-left:5px solid #e58a16;padding:15px 14px;background:#fffaf1;margin:8px 0;border-radius:0 8px 8px 0}
+.enquiry[data-priority="urgent"] h3::before{content:"URGENT";display:inline-block;margin-right:8px;padding:4px 7px;border-radius:4px;background:#c62828;color:#fff;font-size:9px;letter-spacing:.6px;vertical-align:middle}
+.enquiry[data-priority="high"] h3::before{content:"HIGH PRIORITY";display:inline-block;margin-right:8px;padding:4px 7px;border-radius:4px;background:#f4dfbd;color:#784600;font-size:9px;letter-spacing:.4px;vertical-align:middle}
+@media(max-width:520px){.enquiry[data-priority="urgent"],.enquiry[data-priority="high"]{padding:13px 10px}}
