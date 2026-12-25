@@ -227,3 +227,4 @@ body:has(.login:not([hidden])) footer{color:rgba(225,236,249,.65);margin:20px 0 
 
 /* Priority filter in the enquiry toolbar */
 #enquiry-priority-filter{border:1px solid var(--line);border-radius:5px;padding:9px;background:#fff;color:var(--blue);font:inherit}
+\n/* Follow-up age indicator on open enquiries */\n.enquiry-waiting-age{display:inline-flex;align-items:center;width:max-content;padding:4px 8px;border-radius:999px;background:#fff1dc;color:#855000;font-weight:700}\n.enquiry[data-priority="urgent"] .enquiry-waiting-age{background:#fde4e1;color:#a51d16}\n
