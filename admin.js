@@ -39,9 +39,9 @@ $("#recovery-form").addEventListener("submit",async e=>{
 $("#login-form").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.currentTarget);message("#login-status","Signing in…");const {data,error}=await supabase.auth.signInWithPassword({email:f.get("email"),password:f.get("password")});if(error){message("#login-status",error.message);return}await showDashboard(data.session)});
 $("#signout").addEventListener("click",async()=>{await supabase.auth.signOut();location.reload()});
 $("#refresh").addEventListener("click",loadEnquiries);
-["#enquiry-search","#enquiry-status-filter","#enquiry-service-filter","#enquiry-date-filter"].forEach(selector=>$(selector)?.addEventListener("input",renderEnquiries));
+["#enquiry-search","#enquiry-status-filter","#enquiry-service-filter","#enquiry-date-filter","#enquiry-priority-filter"].forEach(selector=>$(selector)?.addEventListener("input",renderEnquiries));
 $("#clear-enquiry-filters")?.addEventListener("click",()=>{
- $("#enquiry-search").value="";$("#enquiry-status-filter").value="all";$("#enquiry-service-filter").value="all";$("#enquiry-date-filter").value="all";renderEnquiries();
+ $("#enquiry-search").value="";$("#enquiry-status-filter").value="all";$("#enquiry-service-filter").value="all";$("#enquiry-date-filter").value="all";$("#enquiry-priority-filter").value="all";renderEnquiries();
 });
 $("#export-enquiries")?.addEventListener("click",()=>{
  const rows=getFilteredEnquiries();
@@ -211,10 +211,15 @@ function getFilteredEnquiries(){
  const status=$("#enquiry-status-filter").value;
  const service=$("#enquiry-service-filter").value;
  const dateScope=$("#enquiry-date-filter").value;
+ const priorityScope=$("#enquiry-priority-filter")?.value||"all";
  const today=new Date();today.setHours(0,0,0,0);
  return allEnquiries.filter(item=>{
   if(status!=="all"&&item.status!==status)return false;
   if(service!=="all"&&item.service!==service)return false;
+  const priority=item.priority||"normal";
+  if(priorityScope==="urgent"&&priority!=="urgent")return false;
+  if(priorityScope==="high"&&priority!=="high")return false;
+  if(priorityScope==="attention"&&!["new","contacted","quoted"].includes(item.status))return false;
   if(search){
    const haystack=[item.name,item.email,item.phone,item.service,item.event_location,item.message,item.tracking_code].filter(Boolean).join(" ").toLowerCase();
    if(!haystack.includes(search))return false;
