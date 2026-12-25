@@ -1109,3 +1109,49 @@ body.christmas-welcome-active .christmas-welcome{display:flex}
 @media(prefers-reduced-motion:reduce){
  .home-service-ribbon a span,.hero-redesign .button-orange{transition:none}
 }
+
+
+/* Mobile homepage polish — December 2026 */
+@media(max-width:850px){
+  .site-header{height:82px;padding-left:5%;padding-right:5%}
+  .brand img{width:144px;height:76px;object-fit:contain}
+  .main-nav{top:82px;max-height:calc(100vh - 82px)}
+}
+@media(max-width:500px){
+  .hero-redesign{padding:35px 6% 46px;gap:23px}
+  .hero-redesign .eyebrow{margin-bottom:15px}
+  .hero-redesign h1{font-size:clamp(36px,9.5vw,44px);line-height:1.08;letter-spacing:-1.25px}
+  .hero-redesign .hero-copy{margin:15px 0 19px;line-height:1.72}
+  .hero-redesign .hero-actions{
+    display:grid;grid-template-columns:1fr 1fr;align-items:stretch;gap:9px
+  }
+  .hero-redesign .hero-actions .button{
+    width:100%;min-width:0;min-height:48px;padding:12px 8px;
+    justify-content:center;text-align:center;font-size:10px
+  }
+  .hero-redesign .hero-brochure-link{
+    grid-column:1/-1;justify-self:start;margin-top:2px
+  }
+  .hero-redesign .hero-proof{margin-top:23px;gap:6px}
+  .hero-redesign .hero-proof span{font-size:7.5px;padding:7px 8px;white-space:nowrap}
+  .hero-redesign .hero-visual{height:270px;margin:0 5px 0 7px}
+  .hero-redesign .hero-visual>img{object-fit:cover;object-position:center 52%}
+  .hero-redesign .image-note{max-width:78%;left:7px;bottom:10px;padding:10px 12px}
+  .hero-redesign .image-note span{font-size:13px}
+  .hero-image-tag{top:8px;right:-4px;padding:9px 10px}
+  .hero-image-tag strong{font-size:10px}
+  .home-service-ribbon{
+    padding:10px 5%;gap:7px;background:#f6f9fd;
+    border-top:1px solid #e4edf6;border-bottom:1px solid #e4edf6
+  }
+  .home-service-ribbon a{
+    min-height:48px;padding:9px 7px;border:1px solid #e4ebf3!important;
+    border-radius:8px;background:#fff;font-size:8.5px;line-height:1.35;
+    box-shadow:0 3px 10px rgba(22,54,85,.035)
+  }
+  .home-service-ribbon a:last-child{grid-column:1/-1}
+}
+@media(min-width:501px) and (max-width:850px){
+  .hero-redesign .hero-actions{display:flex;flex-wrap:wrap}
+  .hero-redesign .hero-brochure-link{flex-basis:100%}
+}
