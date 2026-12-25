@@ -67,6 +67,8 @@ function renderDashboardAnalytics(rows){
  $("#quoted-count").textContent=count("quoted");
  $("#confirmed-count").textContent=count("confirmed");
  $("#completed-count").textContent=count("completed");
+ $("#followup-count").textContent=count("new")+count("contacted")+count("quoted");
+ $("#cancelled-count").textContent=count("cancelled");
 
  const monthly=$("#monthly-analytics");monthly.replaceChildren();
  const now=new Date(),months=[];
