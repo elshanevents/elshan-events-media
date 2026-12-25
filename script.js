@@ -46,6 +46,13 @@ async function loadTeam() {
     const priority = Number(isDirector(b)) - Number(isDirector(a));
     return priority || (Number(a.display_order) - Number(b.display_order));
   });
+  // Hide repeated placeholder biographies while keeping genuinely distinct bios.
+  const bioCounts = new Map();
+  data.forEach((member) => {
+    const bioText = String(member.bio || "").trim().replace(/\\s+/g, " ").toLocaleLowerCase();
+    if (bioText) bioCounts.set(bioText, (bioCounts.get(bioText) || 0) + 1);
+  });
+
   data.forEach((member) => {
     const card = document.createElement("article");
     card.className = "team-card";
@@ -71,7 +78,8 @@ async function loadTeam() {
     bio.className = "team-bio";
     bio.textContent = member.bio || "";
     content.append(eyebrow, name, position);
-    if (member.bio) content.append(bio);
+    const normalizedBio = String(member.bio || "").trim().replace(/\\s+/g, " ").toLocaleLowerCase();
+    if (member.bio && bioCounts.get(normalizedBio) === 1) content.append(bio);
     const socials = [
       ["facebook_url", "Facebook", "f"],
       ["instagram_url", "Instagram", "ig"],
