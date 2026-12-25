@@ -1256,3 +1256,127 @@ body.christmas-welcome-active .christmas-welcome{display:flex}
   .service-card,.service-card:before,.gallery-tile{transition:none!important;animation:none!important}
   .service-card:hover{transform:none}
 }
+
+
+/* About, trust and FAQ refinement — preserve Elshan identity */
+.intro.section,.why-us.section,.faq.section{
+  padding-top:clamp(64px,7vw,92px);
+  padding-bottom:clamp(64px,7vw,92px)
+}
+.intro.section{
+  background:linear-gradient(135deg,#f4f8fc 0%,#fff 62%,#fff8f2 100%)
+}
+.intro-lead .identity-motto{
+  display:inline-block;margin-top:17px;padding:10px 14px;
+  border-left:3px solid var(--orange);border-radius:0 7px 7px 0;
+  background:#fff;color:#24415f;font-size:12px;font-weight:700;
+  letter-spacing:.2px;box-shadow:0 5px 18px rgba(24,49,79,.045)
+}
+.intro-copy{max-width:58ch}
+.intro-copy p{color:#647284;line-height:1.9}
+.intro-copy .text-link{display:inline-flex;align-items:center;gap:7px;margin-top:9px;font-weight:800}
+.identity-panel{
+  margin-top:36px;padding:clamp(20px,3vw,34px);
+  border:1px solid #e4ebf3;border-radius:16px;background:rgba(255,255,255,.88);
+  box-shadow:0 16px 42px rgba(20,43,76,.055)
+}
+.identity-feature-grid{gap:16px}
+.identity-feature{
+  padding:24px;border:1px solid #e7edf4;border-radius:11px;
+  background:linear-gradient(145deg,#fff,#f8fbff)
+}
+.identity-kicker{color:var(--orange);font-size:10px;font-weight:900;letter-spacing:1.8px}
+.identity-feature h3,.identity-section-title h3{
+  margin:9px 0 10px;color:#1b3048;font-family:var(--serif)
+}
+.identity-feature p,.value-card p,.objective-card p{color:#667486;font-size:12px;line-height:1.8}
+.identity-subsection{margin-top:30px;padding-top:26px;border-top:1px solid #e9eef4}
+.values-grid{gap:11px}
+.value-card{
+  padding:17px;border:1px solid #e7edf4;border-radius:9px;background:#fff;
+  transition:transform .2s ease,border-color .2s ease
+}
+.value-card>span,.objective-card>span{
+  display:inline-grid;place-items:center;width:27px;height:27px;
+  border-radius:50%;background:#edf5ff;color:var(--blue);font-size:10px;font-weight:900
+}
+.value-card h4{margin:12px 0 6px;color:#233b56;font-size:13px}
+.value-card p{margin:0}
+.value-card:hover{transform:translateY(-3px);border-color:#c8d9eb}
+.objectives-grid{gap:12px}
+.objective-card{
+  display:flex;gap:13px;align-items:flex-start;padding:17px;
+  border:1px solid #e7edf4;border-radius:9px;background:#fff
+}
+.objective-card p{margin:2px 0 0}
+.why-us.section{background:#fff}
+.why-grid{gap:15px}
+.why-card{
+  position:relative;overflow:hidden;padding:25px 23px 24px;
+  border:1px solid #e5ebf2;border-radius:12px;background:#fff;
+  box-shadow:0 7px 23px rgba(20,43,76,.04);
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease
+}
+.why-card:after{
+  content:"";position:absolute;right:-40px;bottom:-48px;width:120px;height:120px;
+  border-radius:50%;background:rgba(8,119,216,.035);pointer-events:none
+}
+.why-card .why-icon{
+  display:grid;place-items:center;width:43px;height:43px;margin-bottom:17px;
+  border-radius:12px;background:#edf5ff;color:var(--blue);font-weight:900
+}
+.why-card:nth-child(3n+2) .why-icon{background:#fff1e8;color:var(--orange)}
+.why-card:nth-child(3n) .why-icon{background:#fff0f1;color:var(--red)}
+.why-card .why-number{font-size:10px;letter-spacing:1.4px;color:#a0acba}
+.why-card h3{margin:10px 0 8px;color:#1e344d;font-family:var(--serif);font-size:19px}
+.why-card p{color:#687687;font-size:12px;line-height:1.8}
+.why-card:hover{transform:translateY(-4px);border-color:#d1deeb;box-shadow:0 15px 32px rgba(20,43,76,.08)}
+.why-card-cta{background:linear-gradient(145deg,#f1f7ff,#fff)}
+.why-card-cta .button{margin-top:10px}
+.faq.section{background:linear-gradient(135deg,#f5f8fc 0%,#fff 65%,#fff8f2 100%)}
+.faq-list{max-width:900px;margin:30px auto 0}
+.faq-item{
+  margin:0 0 10px;padding:0 19px;border:1px solid #e3eaf2;
+  border-radius:10px;background:#fff;box-shadow:0 4px 15px rgba(20,43,76,.035)
+}
+.faq-item summary{
+  position:relative;padding:18px 32px 18px 0;color:#213a55;
+  font-size:13px;font-weight:800;line-height:1.5;cursor:pointer;list-style:none
+}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary:after{
+  content:"+";position:absolute;right:0;top:50%;transform:translateY(-50%);
+  display:grid;place-items:center;width:25px;height:25px;border-radius:50%;
+  background:#edf5ff;color:var(--blue);font-size:17px;font-weight:500
+}
+.faq-item[open] summary:after{content:"−";background:#fff1e8;color:var(--orange)}
+.faq-item p{padding:0 26px 18px 0;color:#667486;font-size:12px;line-height:1.85}
+.faq-cta{
+  max-width:900px;margin:24px auto 0;padding:20px 22px;
+  display:flex;align-items:center;justify-content:space-between;gap:15px;
+  border:1px solid #e3eaf2;border-radius:11px;background:#fff
+}
+.faq-cta p{margin:0;color:#344b64;font-size:13px;font-weight:700}
+@media(max-width:760px){
+  .intro.section,.why-us.section,.faq.section{padding:58px 6%}
+  .identity-panel{margin-top:25px;padding:16px}
+  .identity-feature{padding:19px}
+  .identity-feature-grid,.values-grid,.objectives-grid{grid-template-columns:1fr}
+  .value-card{padding:15px}
+  .why-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+  .why-card{padding:19px 16px;min-width:0}
+  .why-card h3{font-size:16px}
+  .why-card p{font-size:11px}
+  .why-card-cta{grid-column:1/-1}
+  .faq-item{padding:0 15px}
+  .faq-item summary{font-size:12px;padding:16px 31px 16px 0}
+  .faq-cta{align-items:flex-start;flex-direction:column;padding:18px}
+}
+@media(max-width:380px){
+  .why-grid{grid-template-columns:1fr}
+  .why-card-cta{grid-column:auto}
+}
+@media(prefers-reduced-motion:reduce){
+  .value-card,.why-card{transition:none!important}
+  .value-card:hover,.why-card:hover{transform:none}
+}
