@@ -224,3 +224,6 @@ body:has(.login:not([hidden])) footer{color:rgba(225,236,249,.65);margin:20px 0 
 .enquiry[data-priority="urgent"] h3::before{content:"URGENT";display:inline-block;margin-right:8px;padding:4px 7px;border-radius:4px;background:#c62828;color:#fff;font-size:9px;letter-spacing:.6px;vertical-align:middle}
 .enquiry[data-priority="high"] h3::before{content:"HIGH PRIORITY";display:inline-block;margin-right:8px;padding:4px 7px;border-radius:4px;background:#f4dfbd;color:#784600;font-size:9px;letter-spacing:.4px;vertical-align:middle}
 @media(max-width:520px){.enquiry[data-priority="urgent"],.enquiry[data-priority="high"]{padding:13px 10px}}
+
+/* Priority filter in the enquiry toolbar */
+#enquiry-priority-filter{border:1px solid var(--line);border-radius:5px;padding:9px;background:#fff;color:var(--blue);font:inherit}
