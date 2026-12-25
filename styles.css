@@ -1155,3 +1155,104 @@ body.christmas-welcome-active .christmas-welcome{display:flex}
   .hero-redesign .hero-actions{display:flex;flex-wrap:wrap}
   .hero-redesign .hero-brochure-link{flex-basis:100%}
 }
+
+
+/* Services and portfolio refinement — Elshan brand preserved */
+.services.section,.gallery.section{padding-top:clamp(62px,7vw,88px);padding-bottom:clamp(62px,7vw,88px)}
+.services .section-heading,.gallery .section-heading{margin-bottom:30px}
+.services .section-heading h2,.gallery .section-heading h2{letter-spacing:-1.2px}
+.service-grid{gap:18px}
+.service-card{
+  position:relative;isolation:isolate;overflow:hidden;
+  display:flex;flex-direction:column;align-items:flex-start;
+  min-height:238px;padding:26px 25px 27px;
+  border:1px solid #e2eaf3;border-radius:12px;
+  background:linear-gradient(145deg,#fff 0%,#fff 72%,#f6faff 100%);
+  box-shadow:0 8px 24px rgba(17,47,82,.045);
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease
+}
+.service-card:before{
+  content:"";position:absolute;z-index:-1;right:-36px;top:-45px;
+  width:118px;height:118px;border-radius:50%;
+  background:rgba(8,119,216,.045);transition:transform .25s ease
+}
+.service-card>span{
+  position:absolute;top:20px;right:21px;float:none;
+  display:grid;place-items:center;width:30px;height:30px;
+  border-radius:50%;background:#fff2e9;color:var(--orange);
+  font-size:10px;font-weight:800
+}
+.service-icon{
+  display:grid;place-items:center;flex:0 0 50px;
+  width:50px;height:50px;margin:0 0 18px;
+  border-radius:14px;background:#edf5ff;color:var(--blue)
+}
+.service-icon svg{width:25px;height:25px}
+.service-card h3{margin:0 0 9px;font:700 19px/1.3 var(--serif);color:#182b40}
+.service-card p{max-width:36ch;margin:0;color:#667383;font-size:12px;line-height:1.8}
+.service-card:hover{
+  transform:translateY(-4px);border-color:rgba(8,119,216,.28);
+  box-shadow:0 16px 34px rgba(17,47,82,.09)
+}
+.service-card:hover:before{transform:scale(1.18)}
+.service-card:nth-child(3n+2) .service-icon{background:#fff1e8;color:var(--orange)}
+.service-card:nth-child(3n) .service-icon{background:#fff0f1;color:var(--red)}
+.gallery.section{background:linear-gradient(145deg,#f3f7fc 0%,#fff 58%,#fff8f2 100%)}
+.gallery .section-heading{align-items:end}
+.portfolio-filters{gap:8px;margin:22px 0 24px}
+.portfolio-filter{padding:9px 14px;font-size:11px}
+.portfolio-slider-controls{justify-content:center;gap:15px;margin:0 0 14px}
+.portfolio-slide-button{width:42px;height:42px;background:#fff;box-shadow:0 4px 14px rgba(20,43,76,.07)}
+.portfolio-slider-controls span{min-width:72px;color:#596779;font-size:11px;font-weight:800}
+.gallery-grid{
+  display:block!important;position:relative;overflow:hidden;width:100%;
+  padding:0!important;border:7px solid #fff;border-radius:16px;
+  background:#eaf0f6;box-shadow:0 18px 48px rgba(20,43,76,.12)
+}
+.gallery-tile{
+  display:none;position:relative;width:100%;height:clamp(250px,42vw,470px);
+  min-height:0;margin:0;border-radius:9px;overflow:hidden;
+  background:#eaf0f6;box-shadow:none;animation:elshanGalleryReveal .55s ease both
+}
+.gallery-tile.is-active{display:block}
+.gallery-tile[hidden]{display:none!important}
+.gallery-tile img,.gallery-tile.is-active img{
+  display:block;width:100%;height:100%;max-height:none;
+  object-fit:contain;object-position:center;background:#eaf0f6;
+  cursor:default;animation:none!important;transform:none!important;transition:none!important
+}
+.gallery-tile:hover img{transform:none!important}
+.gallery-tile:after{inset:48% 0 0;background:linear-gradient(transparent,rgba(8,20,38,.72))}
+.gallery-tile figcaption{
+  left:clamp(16px,3vw,30px);right:18px;bottom:clamp(15px,3vw,26px);
+  font-size:clamp(10px,1.2vw,13px);letter-spacing:1.3px
+}
+.gallery-note{margin-top:13px;text-align:center;font-size:11px}
+@keyframes elshanGalleryReveal{
+  from{opacity:.45;transform:translateX(14px)}
+  to{opacity:1;transform:translateX(0)}
+}
+@media(max-width:760px){
+  .services.section,.gallery.section{padding:58px 6%}
+  .service-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .service-card{min-height:220px;padding:20px 17px 21px}
+  .service-card h3{font-size:17px}
+  .service-card p{font-size:11px;line-height:1.7}
+  .service-card>span{top:14px;right:13px;width:26px;height:26px}
+  .service-icon{width:44px;height:44px;flex-basis:44px;margin-bottom:14px}
+  .gallery .section-heading{align-items:flex-start}
+  .portfolio-filters{flex-wrap:nowrap;overflow-x:auto;padding:2px 1px 9px;margin:17px 0 18px;scrollbar-width:none}
+  .portfolio-filters::-webkit-scrollbar{display:none}
+  .portfolio-filter{flex:0 0 auto;white-space:nowrap}
+  .gallery-grid{border-width:4px;border-radius:12px}
+  .gallery-tile{height:clamp(215px,58vw,340px)}
+}
+@media(max-width:380px){
+  .service-grid{grid-template-columns:1fr}
+  .service-card{min-height:0;padding:21px}
+  .service-card p{max-width:48ch}
+}
+@media(prefers-reduced-motion:reduce){
+  .service-card,.service-card:before,.gallery-tile{transition:none!important;animation:none!important}
+  .service-card:hover{transform:none}
+}
