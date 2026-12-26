@@ -1,12 +1,86 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 const supabase=createClient("https://fzjbinygaoutnoflqhil.supabase.co","sb_publishable_mDriyhrXvHib-dDlH9lKHQ_g3meTBun");
 const $=s=>document.querySelector(s);
-const loginPanel=$("#login-panel"),recoveryPanel=$("#recovery-panel"),dashboard=$("#dashboard");
+const loginPanel=$("#login-panel"),verificationPanel=$("#verification-panel"),recoveryPanel=$("#recovery-panel"),dashboard=$("#dashboard");
+let pendingVerificationCode=null,pendingVerificationUserId=null,pendingVerificationExpiresAt=0,verificationAttempts=0,verificationStarted=false,verifiedSessionUserId=null;
 const recoveryMode=new URLSearchParams(location.search).get("mode")==="recovery";
 function message(selector,text){$(selector).textContent=text}
+function clearVerification(){
+ pendingVerificationCode=null;pendingVerificationUserId=null;pendingVerificationExpiresAt=0;verificationAttempts=0;verificationStarted=false;
+ $("#verification-code-display").textContent="------";
+ $("#verification-form")?.reset();
+}
+async function beginOnScreenVerification(session){
+ if(recoveryMode||!session?.user)return;
+ if(verifiedSessionUserId===session.user.id){await showDashboard(session);return}
+ if(verificationStarted)return;
+ verificationStarted=true;
+ const random=new Uint32Array(1);crypto.getRandomValues(random);
+ pendingVerificationCode=String(100000+(random[0]%900000));
+ pendingVerificationUserId=session.user.id;
+ pendingVerificationExpiresAt=Date.now()+5*60*1000;
+ verificationAttempts=0;
+ $("#verification-email").textContent=session.user.email||"Authorised administrator";
+ $("#verification-code-display").textContent=pendingVerificationCode;
+ loginPanel.hidden=true;recoveryPanel.hidden=true;dashboard.hidden=true;verificationPanel.hidden=false;
+ message("#verification-status","Enter the six digits shown above. The code expires in 5 minutes.");
+ const first=$("#verification-form").querySelector(".verification-digit");
+ first?.focus();
+}
+const verificationDigits=[...document.querySelectorAll(".verification-digit")];
+verificationDigits.forEach((input,index)=>{
+ input.addEventListener("input",()=>{
+  input.value=input.value.replace(/\\D/g,"").slice(-1);
+  if(input.value&&index<verificationDigits.length-1)verificationDigits[index+1].focus();
+ });
+ input.addEventListener("keydown",event=>{
+  if(event.key==="Backspace"&&!input.value&&index>0)verificationDigits[index-1].focus();
+  if(event.key==="ArrowLeft"&&index>0)verificationDigits[index-1].focus();
+  if(event.key==="ArrowRight"&&index<verificationDigits.length-1)verificationDigits[index+1].focus();
+ });
+ input.addEventListener("paste",event=>{
+  const pasted=(event.clipboardData||window.clipboardData).getData("text").replace(/\\D/g,"").slice(0,6);
+  if(!pasted)return;
+  event.preventDefault();
+  pasted.split("").forEach((digit,i)=>{if(verificationDigits[i])verificationDigits[i].value=digit});
+  verificationDigits[Math.min(pasted.length,5)].focus();
+ });
+});
+$("#verification-form").addEventListener("submit",async event=>{
+ event.preventDefault();
+ const entered=verificationDigits.map(input=>input.value).join("");
+ if(!pendingVerificationCode||!pendingVerificationUserId){message("#verification-status","Please sign in again to generate a new code.");return}
+ if(Date.now()>pendingVerificationExpiresAt){clearVerification();message("#verification-status","This code has expired. Please sign in again.");await supabase.auth.signOut();verificationPanel.hidden=true;loginPanel.hidden=false;return}
+ if(entered.length!==6){message("#verification-status","Enter all six digits.");return}
+ if(entered!==pendingVerificationCode){
+  verificationAttempts++;
+  verificationDigits.forEach(input=>input.value="");
+  verificationDigits[0].focus();
+  if(verificationAttempts>=5){
+   clearVerification();verificationPanel.hidden=true;loginPanel.hidden=false;
+   message("#login-status","Too many incorrect codes. Please sign in again.");
+   await supabase.auth.signOut();return;
+  }
+  message("#verification-status","Incorrect code. "+(5-verificationAttempts)+" attempts remaining.");
+  return;
+ }
+ const {data:{session},error}=await supabase.auth.getSession();
+ if(error||!session||session.user.id!==pendingVerificationUserId){
+  clearVerification();verificationPanel.hidden=true;loginPanel.hidden=false;
+  message("#login-status","Your sign-in session changed. Please sign in again.");await supabase.auth.signOut();return;
+ }
+ verifiedSessionUserId=session.user.id;
+ clearVerification();
+ verificationPanel.hidden=true;
+ await showDashboard(session);
+});
+$("#verification-back").addEventListener("click",async()=>{
+ clearVerification();verifiedSessionUserId=null;verificationPanel.hidden=true;loginPanel.hidden=false;
+ await supabase.auth.signOut();
+});
 async function showDashboard(session){
   const {data:isAdmin,error}=await supabase.rpc("is_elshan_admin");
-  if(error||!isAdmin){await supabase.auth.signOut();message("#login-status","This account is not authorised for the admin dashboard.");return}
+  if(error||!isAdmin){verifiedSessionUserId=null;verificationPanel.hidden=true;loginPanel.hidden=false;await supabase.auth.signOut();message("#login-status","This account is not authorised for the admin dashboard.");return}
   loginPanel.hidden=true;recoveryPanel.hidden=true;dashboard.hidden=false;await Promise.all([loadEnquiries(),loadGallery(),loadSettings(),loadTeam(),loadDateBlocks(),loadActivityLog(),loadCustomerReviewsAdmin(),loadReferralRewardsAdmin()]);
 }
 if(recoveryMode){
@@ -36,7 +110,7 @@ $("#recovery-form").addEventListener("submit",async e=>{
   history.replaceState(null,"",new URL("admin.html",location.href).pathname);
   recoveryPanel.hidden=true;loginPanel.hidden=false;
 });
-$("#login-form").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.currentTarget);message("#login-status","Signing in…");const {data,error}=await supabase.auth.signInWithPassword({email:f.get("email"),password:f.get("password")});if(error){message("#login-status",error.message);return}await showDashboard(data.session)});
+$("#login-form").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.currentTarget),button=e.currentTarget.querySelector("button[type=submit]");button.disabled=true;message("#login-status","Signing in…");const {data,error}=await supabase.auth.signInWithPassword({email:f.get("email"),password:f.get("password")});button.disabled=false;if(error){message("#login-status",error.message);return}await beginOnScreenVerification(data.session)});
 $("#signout").addEventListener("click",async()=>{await supabase.auth.signOut();location.reload()});
 $("#refresh").addEventListener("click",loadEnquiries);
 ["#enquiry-search","#enquiry-status-filter","#enquiry-service-filter","#enquiry-date-filter","#enquiry-priority-filter"].forEach(selector=>$(selector)?.addEventListener("input",renderEnquiries));
@@ -360,10 +434,10 @@ supabase.auth.onAuthStateChange((event,session)=>{
     if(event==="PASSWORD_RECOVERY"&&session)message("#recovery-status","Recovery link verified. Enter and confirm your new password.");
     return;
   }
-  if(session&&dashboard.hidden)showDashboard(session);
+  if(session&&dashboard.hidden&&!verificationStarted)beginOnScreenVerification(session);
 });
 const {data:{session}}=await supabase.auth.getSession();
-if(session&&!recoveryMode)await showDashboard(session);
+if(session&&!recoveryMode)await beginOnScreenVerification(session);
 if(recoveryMode&&!session)message("#recovery-status","Waiting for a valid recovery session. If this message remains, request a new reset link.");
 
 
