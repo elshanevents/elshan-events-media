@@ -253,6 +253,25 @@ $("#export-activity-report")?.addEventListener("click",()=>{
 });
 
 let activityLogRows=[];
+function renderSecurityOverview(){
+ const signins=activityLogRows.filter(row=>row.action==="login_success");
+ const signouts=activityLogRows.filter(row=>row.action==="logout");
+ const admins=[...new Set(signins.map(row=>row.actor_email||"Authorised admin"))];
+ const latestSignin=signins[0],latestSignout=signouts[0];
+ const values=[
+  ["Successful sign-ins",String(signins.length),"Within the 100 most recent audit records"],
+  ["Admin accounts seen",String(admins.length),"Accounts with a recorded sign-in"],
+  ["Latest sign-in",latestSignin?new Date(latestSignin.created_at).toLocaleString():"No sign-in recorded","Most recent recorded successful sign-in"],
+  ["Latest sign-out",latestSignout?new Date(latestSignout.created_at).toLocaleString():"No sign-out recorded","Most recent recorded sign-out"]
+ ];
+ const cards=$("#security-overview-cards");if(!cards)return;cards.replaceChildren();
+ values.forEach(([label,value,note])=>{const card=document.createElement("article");card.className="security-overview-card";const heading=document.createElement("small");heading.textContent=label;const strong=document.createElement("strong");strong.textContent=value;const detail=document.createElement("span");detail.textContent=note;card.append(heading,strong,detail);cards.append(card)});
+ const list=$("#security-admin-last-login");if(!list)return;list.replaceChildren();
+ const latestByAdmin=new Map();
+ signins.forEach(row=>{const key=row.actor_email||"Authorised admin";if(!latestByAdmin.has(key))latestByAdmin.set(key,row)});
+ if(!latestByAdmin.size){const empty=document.createElement("p");empty.className="status";empty.textContent="No successful sign-ins have been recorded in the current audit window yet.";list.append(empty)}
+ else [...latestByAdmin.entries()].sort((a,b)=>new Date(b[1].created_at)-new Date(a[1].created_at)).forEach(([email,row])=>{const item=document.createElement("div");item.className="security-admin-login";const name=document.createElement("strong");name.textContent=email;const time=document.createElement("span");time.textContent="Last recorded sign-in: "+new Date(row.created_at).toLocaleString();const device=document.createElement("small");device.textContent=row.device_info||"Device/browser details unavailable";item.append(name,time,device);list.append(item)});
+}
 function renderActivityLog(){
  const box=$("#admin-activity-log");
  const search=($("#activity-log-search")?.value||"").trim().toLowerCase();
@@ -294,7 +313,7 @@ async function loadActivityLog(){
  box.textContent="Loading activity…";
  const {data,error}=await supabase.from("admin_activity_log").select("*").order("created_at",{ascending:false}).limit(100);
  if(error){box.textContent="Could not load activity log: "+error.message;$("#activity-log-count").textContent="Activity log unavailable";return;}
- activityLogRows=data||[];renderActivityLog();
+ activityLogRows=data||[];renderSecurityOverview();renderActivityLog();
 }
 
 function getFilteredEnquiries(){
