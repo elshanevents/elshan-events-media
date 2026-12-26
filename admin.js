@@ -267,7 +267,7 @@ function renderActivityLog(){
  box.replaceChildren();
  if(!activityLogRows.length){
   const empty=document.createElement("p");empty.className="status";
-  empty.textContent="No admin activity has been recorded yet. New booking status, priority and private-note changes will appear here.";
+  empty.textContent="No admin activity has been recorded yet. Administrator sign-ins, sign-outs and booking changes will appear here.";
   box.append(empty);return;
  }
  if(!rows.length){const empty=document.createElement("p");empty.className="status";empty.textContent="No activity matches these filters.";box.append(empty);return;}
