@@ -59,10 +59,10 @@
 </section>
 
 <section id="admin-activity" class="panel activity-log-panel">
- <div class="report-heading"><div><p class="eyebrow">ADMIN AUDIT TRAIL</p><h2>Admin Activity Log</h2><p class="status">A private record of booking status, priority and staff-note updates. Shows the 100 most recent actions.</p></div><button id="activity-log-refresh" class="secondary" type="button">Refresh log</button></div>
+ <div class="report-heading"><div><p class="eyebrow">ADMIN AUDIT TRAIL</p><h2>Admin Activity Log</h2><p class="status">A private record of administrator access and booking changes. Shows the 100 most recent actions.</p></div><button id="activity-log-refresh" class="secondary" type="button">Refresh log</button></div>
  <div class="activity-log-filters">
   <label>Search activity<input id="activity-log-search" type="search" placeholder="Admin, customer or booking ID"></label>
-  <label>Action type<select id="activity-log-action"><option value="all">All actions</option><option value="status_changed">Status changes</option><option value="priority_changed">Priority changes</option><option value="private_note_updated">Private note updates</option></select></label>
+  <label>Action type<select id="activity-log-action"><option value="all">All actions</option><option value="login_success">Successful logins</option><option value="logout">Logouts</option><option value="status_changed">Status changes</option><option value="priority_changed">Priority changes</option><option value="private_note_updated">Private note updates</option></select></label>
  </div>
  <p id="activity-log-count" class="status" aria-live="polite">Loading activity…</p>
  <div id="admin-activity-log" class="admin-activity-log" aria-live="polite"><p class="status">Loading activity…</p></div>
