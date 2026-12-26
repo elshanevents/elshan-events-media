@@ -30,7 +30,7 @@ async function beginOnScreenVerification(session){
 const verificationDigits=[...document.querySelectorAll(".verification-digit")];
 verificationDigits.forEach((input,index)=>{
  input.addEventListener("input",()=>{
-  input.value=input.value.replace(/\\D/g,"").slice(-1);
+  input.value=input.value.replace(/\D/g,"").slice(-1);
   if(input.value&&index<verificationDigits.length-1)verificationDigits[index+1].focus();
  });
  input.addEventListener("keydown",event=>{
@@ -39,7 +39,7 @@ verificationDigits.forEach((input,index)=>{
   if(event.key==="ArrowRight"&&index<verificationDigits.length-1)verificationDigits[index+1].focus();
  });
  input.addEventListener("paste",event=>{
-  const pasted=(event.clipboardData||window.clipboardData).getData("text").replace(/\\D/g,"").slice(0,6);
+  const pasted=(event.clipboardData||window.clipboardData).getData("text").replace(/\D/g,"").slice(0,6);
   if(!pasted)return;
   event.preventDefault();
   pasted.split("").forEach((digit,i)=>{if(verificationDigits[i])verificationDigits[i].value=digit});
