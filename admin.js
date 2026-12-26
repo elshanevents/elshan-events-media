@@ -5,6 +5,19 @@ const loginPanel=$("#login-panel"),verificationPanel=$("#verification-panel"),re
 let pendingVerificationCode=null,pendingVerificationUserId=null,pendingVerificationExpiresAt=0,verificationAttempts=0,verificationStarted=false,verifiedSessionUserId=null;
 const recoveryMode=new URLSearchParams(location.search).get("mode")==="recovery";
 function message(selector,text){$(selector).textContent=text}
+async function recordAdminAccess(action,session){
+ const user=session?.user;
+ if(!user)return;
+ const deviceInfo=[navigator.platform||"Unknown platform",navigator.userAgent||"Unknown browser"].join(" | ").slice(0,700);
+ const {error}=await supabase.from("admin_activity_log").insert({
+  actor_id:user.id,
+  actor_email:user.email||null,
+  action,
+  device_info:deviceInfo,
+  details:{source:"admin_dashboard"}
+ });
+ if(error)console.warn("Admin access audit could not be saved:",error.message);
+}
 function clearVerification(){
  pendingVerificationCode=null;pendingVerificationUserId=null;pendingVerificationExpiresAt=0;verificationAttempts=0;verificationStarted=false;
  $("#verification-code-display").textContent="------";
@@ -81,6 +94,7 @@ $("#verification-back").addEventListener("click",async()=>{
 async function showDashboard(session){
   const {data:isAdmin,error}=await supabase.rpc("is_elshan_admin");
   if(error||!isAdmin){verifiedSessionUserId=null;verificationPanel.hidden=true;loginPanel.hidden=false;await supabase.auth.signOut();message("#login-status","This account is not authorised for the admin dashboard.");return}
+  await recordAdminAccess("login_success",session);
   loginPanel.hidden=true;recoveryPanel.hidden=true;dashboard.hidden=false;await Promise.all([loadEnquiries(),loadGallery(),loadSettings(),loadTeam(),loadDateBlocks(),loadActivityLog(),loadCustomerReviewsAdmin(),loadReferralRewardsAdmin()]);
 }
 if(recoveryMode){
@@ -111,7 +125,7 @@ $("#recovery-form").addEventListener("submit",async e=>{
   recoveryPanel.hidden=true;loginPanel.hidden=false;
 });
 $("#login-form").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.currentTarget),button=e.currentTarget.querySelector("button[type=submit]");button.disabled=true;message("#login-status","Signing in…");const {data,error}=await supabase.auth.signInWithPassword({email:f.get("email"),password:f.get("password")});button.disabled=false;if(error){message("#login-status",error.message);return}await beginOnScreenVerification(data.session)});
-$("#signout").addEventListener("click",async()=>{await supabase.auth.signOut();location.reload()});
+$("#signout").addEventListener("click",async()=>{const {data:{session}}=await supabase.auth.getSession();await recordAdminAccess("logout",session);await supabase.auth.signOut();location.reload()});
 $("#refresh").addEventListener("click",loadEnquiries);
 ["#enquiry-search","#enquiry-status-filter","#enquiry-service-filter","#enquiry-date-filter","#enquiry-priority-filter"].forEach(selector=>$(selector)?.addEventListener("input",renderEnquiries));
 $("#enquiry-sort")?.addEventListener("change",renderEnquiries);
@@ -246,7 +260,7 @@ function renderActivityLog(){
  if(!box)return;
  const rows=activityLogRows.filter(row=>{
   if(action!=="all"&&row.action!==action)return false;
-  const haystack=[row.actor_email,row.customer_name,row.action,row.enquiry_id].filter(Boolean).join(" ").toLowerCase();
+  const haystack=[row.actor_email,row.customer_name,row.action,row.enquiry_id,row.device_info].filter(Boolean).join(" ").toLowerCase();
   return !search||haystack.includes(search);
  });
  $("#activity-log-count").textContent="Showing "+rows.length+" of "+activityLogRows.length+" recent actions";
@@ -261,15 +275,17 @@ function renderActivityLog(){
   const item=document.createElement("article");item.className="activity-log-item";
   const heading=document.createElement("div");heading.className="activity-log-heading";
   const title=document.createElement("strong");
-  const labels={status_changed:"Booking status changed",priority_changed:"Booking priority changed",private_note_updated:"Private staff note updated"};
+  const labels={status_changed:"Booking status changed",priority_changed:"Booking priority changed",private_note_updated:"Private staff note updated",login_success:"Administrator signed in",logout:"Administrator signed out"};
   title.textContent=labels[row.action]||"Admin activity";
   const time=document.createElement("time");time.dateTime=row.created_at;time.textContent=new Date(row.created_at).toLocaleString();
   heading.append(title,time);
   const meta=document.createElement("p");meta.className="activity-log-meta";
-  meta.textContent=[row.actor_email||"Authorised admin",row.customer_name||"Customer",row.enquiry_id?"Booking #"+row.enquiry_id:null].filter(Boolean).join(" · ");
+  meta.textContent=[row.actor_email||"Authorised admin",row.customer_name||null,row.enquiry_id?"Booking #"+row.enquiry_id:null].filter(Boolean).join(" · ");
   const detail=document.createElement("p");detail.className="activity-log-detail";
   const d=row.details||{};
-  detail.textContent=row.action==="status_changed"||row.action==="priority_changed"?(d.from||"—")+" → "+(d.to||"—"):"The note content is intentionally not copied into the activity log.";
+  if(row.action==="status_changed"||row.action==="priority_changed")detail.textContent=(d.from||"—")+" → "+(d.to||"—");
+  else if(row.action==="login_success"||row.action==="logout")detail.textContent="Device/browser: "+(row.device_info||"Not available");
+  else detail.textContent="The note content is intentionally not copied into the activity log.";
   item.append(heading,meta,detail);box.append(item);
  });
 }
