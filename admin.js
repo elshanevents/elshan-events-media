@@ -2,7 +2,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const supabase=createClient("https://fzjbinygaoutnoflqhil.supabase.co","sb_publishable_mDriyhrXvHib-dDlH9lKHQ_g3meTBun");
 const $=s=>document.querySelector(s);
 const loginPanel=$("#login-panel"),verificationPanel=$("#verification-panel"),recoveryPanel=$("#recovery-panel"),dashboard=$("#dashboard");
-let pendingVerificationCode=null,pendingVerificationUserId=null,pendingVerificationExpiresAt=0,verificationAttempts=0,verificationStarted=false,verifiedSessionUserId=null;
+let pendingVerificationCode=null,pendingVerificationUserId=null,pendingVerificationExpiresAt=0,verificationAttempts=0,verificationStarted=false,verifiedSessionUserId=sessionStorage.getItem("elshan_admin_verified_user")||null;
 const recoveryMode=new URLSearchParams(location.search).get("mode")==="recovery";
 function message(selector,text){$(selector).textContent=text}
 async function recordAdminAccess(action,session){
@@ -83,17 +83,18 @@ $("#verification-form").addEventListener("submit",async event=>{
   message("#login-status","Your sign-in session changed. Please sign in again.");await supabase.auth.signOut();return;
  }
  verifiedSessionUserId=session.user.id;
+ sessionStorage.setItem("elshan_admin_verified_user",session.user.id);
  clearVerification();
  verificationPanel.hidden=true;
  await showDashboard(session);
 });
 $("#verification-back").addEventListener("click",async()=>{
- clearVerification();verifiedSessionUserId=null;verificationPanel.hidden=true;loginPanel.hidden=false;
+ clearVerification();verifiedSessionUserId=null;sessionStorage.removeItem("elshan_admin_verified_user");verificationPanel.hidden=true;loginPanel.hidden=false;
  await supabase.auth.signOut();
 });
 async function showDashboard(session){
   const {data:isAdmin,error}=await supabase.rpc("is_elshan_admin");
-  if(error||!isAdmin){verifiedSessionUserId=null;verificationPanel.hidden=true;loginPanel.hidden=false;await supabase.auth.signOut();message("#login-status","This account is not authorised for the admin dashboard.");return}
+  if(error||!isAdmin){verifiedSessionUserId=null;sessionStorage.removeItem("elshan_admin_verified_user");verificationPanel.hidden=true;loginPanel.hidden=false;await supabase.auth.signOut();message("#login-status","This account is not authorised for the admin dashboard.");return}
   await recordAdminAccess("login_success",session);
   loginPanel.hidden=true;recoveryPanel.hidden=true;dashboard.hidden=false;await Promise.all([loadEnquiries(),loadGallery(),loadSettings(),loadTeam(),loadDateBlocks(),loadActivityLog(),loadCustomerReviewsAdmin(),loadReferralRewardsAdmin()]);
 }
@@ -125,7 +126,7 @@ $("#recovery-form").addEventListener("submit",async e=>{
   recoveryPanel.hidden=true;loginPanel.hidden=false;
 });
 $("#login-form").addEventListener("submit",async e=>{e.preventDefault();const form=e.currentTarget, f=new FormData(form),button=form.querySelector("button");if(!button){message("#login-status","Sign-in button is unavailable. Refresh the page and try again.");return}button.disabled=true;message("#login-status","Signing in…");try{const {data,error}=await supabase.auth.signInWithPassword({email:String(f.get("email")||"").trim(),password:String(f.get("password")||"")});if(error){message("#login-status",error.message);return}await beginOnScreenVerification(data.session)}catch(error){console.error("Admin sign-in failed:",error);message("#login-status","Unable to complete sign-in. Check your connection and try again.")}finally{button.disabled=false}});
-$("#signout").addEventListener("click",async()=>{const {data:{session}}=await supabase.auth.getSession();await recordAdminAccess("logout",session);await supabase.auth.signOut();location.reload()});
+$("#signout").addEventListener("click",async()=>{const {data:{session}}=await supabase.auth.getSession();await recordAdminAccess("logout",session);sessionStorage.removeItem("elshan_admin_verified_user");verifiedSessionUserId=null;await supabase.auth.signOut();location.reload()});
 $("#refresh").addEventListener("click",loadEnquiries);
 ["#enquiry-search","#enquiry-status-filter","#enquiry-service-filter","#enquiry-date-filter","#enquiry-priority-filter"].forEach(selector=>$(selector)?.addEventListener("input",renderEnquiries));
 $("#enquiry-sort")?.addEventListener("change",renderEnquiries);
@@ -469,6 +470,7 @@ supabase.auth.onAuthStateChange((event,session)=>{
     if(event==="PASSWORD_RECOVERY"&&session)message("#recovery-status","Recovery link verified. Enter and confirm your new password.");
     return;
   }
+  if(!session){sessionStorage.removeItem("elshan_admin_verified_user");verifiedSessionUserId=null;}
   if(session&&dashboard.hidden&&!verificationStarted)beginOnScreenVerification(session);
 });
 const {data:{session}}=await supabase.auth.getSession();
