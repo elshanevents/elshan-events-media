@@ -60,7 +60,7 @@
 
 <section id="admin-activity" class="panel activity-log-panel">
  <div class="report-heading"><div><p class="eyebrow">ADMIN AUDIT TRAIL</p><h2>Admin Activity Log</h2><p class="status">A private record of administrator access and booking changes. Shows the 100 most recent actions.</p></div><button id="activity-log-refresh" class="secondary" type="button">Refresh log</button></div>
- <div class="activity-log-filters">
+ <div class="security-overview"><div class="security-overview-heading"><div><h3>Security overview</h3><p class="status">Summary of the most recent 100 recorded admin actions.</p></div></div><div id="security-overview-cards" class="security-overview-cards"><p class="status">Loading security summary…</p></div><div class="security-admin-list-wrap"><h3>Last recorded sign-in by admin</h3><div id="security-admin-last-login" class="security-admin-last-login"><p class="status">Loading administrator history…</p></div></div><p class="analytics-footnote">This is an audit summary, not live session monitoring. Failed password attempts, current active sessions, IP-based location and suspicious-login alerts are not currently captured.</p></div><div class="activity-log-filters">
   <label>Search activity<input id="activity-log-search" type="search" placeholder="Admin, customer or booking ID"></label>
   <label>Action type<select id="activity-log-action"><option value="all">All actions</option><option value="login_success">Successful logins</option><option value="logout">Logouts</option><option value="status_changed">Status changes</option><option value="priority_changed">Priority changes</option><option value="private_note_updated">Private note updates</option></select></label>
  </div>
