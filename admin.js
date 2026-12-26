@@ -470,7 +470,6 @@ supabase.auth.onAuthStateChange((event,session)=>{
     if(event==="PASSWORD_RECOVERY"&&session)message("#recovery-status","Recovery link verified. Enter and confirm your new password.");
     return;
   }
-  if(!session){sessionStorage.removeItem("elshan_admin_verified_user");verifiedSessionUserId=null;}
   if(session&&dashboard.hidden&&!verificationStarted)beginOnScreenVerification(session);
 });
 const {data:{session}}=await supabase.auth.getSession();
