@@ -31,13 +31,13 @@ async function loadTeam() {
     .eq("is_published", true)
     .order("display_order", { ascending: true });
   if (error) {
-    grid.innerHTML = '<p class="team-loading">Our team profiles will be available soon.</p>';
+    grid.innerHTML = '<p class="team-loading">Team information is temporarily unavailable. Please contact us for assistance.</p>';
     console.error("Team profiles could not be loaded:", error);
     return;
   }
   grid.replaceChildren();
   if (!data.length) {
-    grid.innerHTML = '<p class="team-loading">Our team profiles will be available soon.</p>';
+    grid.innerHTML = '<p class="team-loading">Our team details are being updated. For enquiries, please contact Elshan Events and Media.</p>';
     return;
   }
   // Always place the Managing Director first, regardless of display_order.
